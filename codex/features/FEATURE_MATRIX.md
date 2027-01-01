@@ -1,13 +1,13 @@
 # Feature Register aur Implementation Matrix
 
-**Status:** Owner ne F-001–F-008 ko ek saath approve kiya. Batch 01 implementation branch par hai; full application runtime verification pending. Baar-baar approval nahi poochhna hai.
+**Status:** Owner ne F-001–F-008 ko ek saath approve kiya. Batch 01 aur Batch 02 implementation branch par hain; full application runtime verification pending. Baar-baar approval nahi poochhna hai.
 
 | Metric | State |
 |---|---|
 | Unique static evidence entries | 93 (actual product feature count nahi) |
 | Fully verified existing feature total | Unverified |
 | Approved feature groups | 8 |
-| Feature groups with initial implementation | 4 (F-001, F-002, F-005, F-006; limited scope) |
+| Feature groups with initial implementation | 5 (F-001, F-002, F-004, F-005, F-006; limited scope) |
 | Full application runtime-verified feature groups | 0; standalone core SQL checks executed |
 
 Existing inventory: [10_MASTER_FEATURE_MATRIX.md](../audit/10_MASTER_FEATURE_MATRIX.md). Main review: [MASTER_REPORT.md](../audit/MASTER_REPORT.md).
@@ -30,7 +30,7 @@ Existing inventory: [10_MASTER_FEATURE_MATRIX.md](../audit/10_MASTER_FEATURE_MAT
 | F-001 | No-Code Project Wizard + starter templates | New offline builder | [Core](../../apps/desktop/src/lib/projectStudio/projectStudio.ts), [UI](../../apps/desktop/src/components/projectStudio/ProjectStudioDialog.vue) | Approved | Initial UI/core: 3 engines, 4 templates, editable tables/columns/FKs, SQL/JSON export; live execute and import not implemented | Standalone SQLite DDL/constraints executed; full Vue build pending |
 | F-002 | Visual Query Builder | New draft-table SELECT builder | [Core](../../apps/desktop/src/lib/projectStudio/projectStudio.ts), [UI](../../apps/desktop/src/components/projectStudio/ProjectStudioDialog.vue) | Approved | Initial: column selection, one parameterized filter, sort and bounded row limit; joins/live DB schema/execute pending | SQLite prepared query executed, invalid columns/limit and injection checks passed |
 | F-003 | Database Workspace Profiles | Improvement | Existing grouping/safety | Approved | Queued | Pending |
-| F-004 | Schema Change History and Migration Planner | Improvement | Existing schema diff | Approved | Queued | Pending |
+| F-004 | Schema Change History and Migration Planner | Improvement | Project Studio draft comparison | Approved | Partial: 10 in-session snapshots, additive migration SQL, destructive/unsafe changes block export; durable/live history pending | SQLite migration preserved rows and FK; 5 unsafe cases blocked |
 | F-005 | REST API / SDK generator | New | [Core](../../apps/desktop/src/lib/projectStudio/projectStudio.ts), [UI](../../apps/desktop/src/components/projectStudio/ProjectStudioDialog.vue) | Approved | Partial: read-only OpenAPI 3.1 contract export only; no generated server, auth implementation or SDK yet | Contract structure checked |
 | F-006 | Data Quality Rules and report | New | [Core](../../apps/desktop/src/lib/projectStudio/projectStudio.ts), [UI](../../apps/desktop/src/components/projectStudio/ProjectStudioDialog.vue) | Approved | Partial: required, unique, orphan FK read-only SQL export; live results/report UI pending | 23 generated checks executed on SQLite fixture, expected violations verified |
 | F-007 | Workflow Builder and Automation | Improvement | Existing scheduler | Approved | Queued | Pending |
@@ -68,4 +68,9 @@ First feature proposal F-001: select SQLite/PostgreSQL/MySQL engine as supported
 - Entry point: Welcome Screen ke intro aur workspace shortcuts. Existing Tauri/Vue UI aur saveTextFile/copyToClipboard reuse kiye. New English message namespace fallback; external model, API provider ya server ki zaroorat nahi.
 - Actual standalone verification: Node 24 standalone TS, 23 schema/query checks including SQLite DDL/foreign-key/order/parameter execution, injection-like input separated. PostgreSQL/MySQL generated SQL text only (live database nahi). API contract structure and 23 SQLite quality queries executed on isolated fixture (required/duplicate/orphan counts checked). Vitest spec added, actual full repo Vitest/Vue build pending due unavailable dependencies. No production data used.
 - Limits: draft-only schema; single-column PK, no cycles except self-reference, fixed column types, no automatic IDs, exports only. API contract draft, not runnable backend; quality SQL read-only and no live report. No queries auto-execute from the UI. Full build and integration testing PC par pending; branch main mein merge nahi till UI verification feasible.
-- F-003/004/007/008 queue mein approved hain. F-002/005/006 remaining scope continue without repeated approval; no claims of completion until actual evidence.
+- F-003/007/008 queue mein approved hain. F-002/005/006 remaining scope continue without repeated approval; no claims of completion until actual evidence.
+
+## Batch 02 — Draft migration planner
+- Studio mein valid draft baseline capture karke current draft compare kar sakte hain. Maximum 10 temporary snapshots; app restart par history save nahi hoti.
+- Nullable unconstrained columns aur dependency-ordered new tables ka DDL preview/export hota hai. Rename, removal, changed existing columns, dialect mismatch aur constrained/non-null additions pura script block karte hain. Real DB schema verify karna user ki zimmedari hai; auto-apply/rollback nahi.
+- Standalone SQLite fixture mein migration ke baad existing row preserve hui, new FK enforce hua. Five unsafe mixed changes aur no-op cases checked; pehle batch ki core checks rerun pass. Full UI build aur PostgreSQL/MySQL live validation pending.

@@ -120,11 +120,7 @@ export function validateProject(project: DatabaseProject): string[] {
   if (!errors.length) { try { dependencies(project); } catch (error) { errors.push(String(error instanceof Error ? error.message : error)); } }
   return [...new Set(errors)];
 }
-export function generateProjectSql(project: DatabaseProject): string {
-  const errors = validateProject(project);
-  if (errors.length) throw new Error(errors.join("\n"));
-  const d = project.dialect;
-  const statements = dependencies(project).map((t) => {
+function renderProjectTable(t: ProjectTable, d: ProjectDialect): string {
     const definitions = t.columns.map((c) => {
       const parts = [quote(c.name, d), sqlType(c.type, d)];
       if (c.primaryKey || !c.nullable) parts.push("NOT NULL");
@@ -135,7 +131,13 @@ export function generateProjectSql(project: DatabaseProject): string {
     });
     for (const c of t.columns) if (c.reference) definitions.push("  FOREIGN KEY (" + quote(c.name, d) + ") REFERENCES " + quote(c.reference.table, d) + " (" + quote(c.reference.column, d) + ")");
     return "CREATE TABLE " + quote(t.name, d) + " (\n" + definitions.join(",\n") + "\n)" + (d === "mysql" ? " ENGINE=InnoDB" : "") + ";";
-  });
+}
+
+export function generateProjectSql(project: DatabaseProject): string {
+  const errors = validateProject(project);
+  if (errors.length) throw new Error(errors.join("\n"));
+  const d = project.dialect;
+  const statements = dependencies(project).map((t) => renderProjectTable(t,d));
   return "-- Generated schema. Review target database before execution.\n-- Existing tables are not dropped or overwritten.\n" +
     (d === "sqlite" ? "PRAGMA foreign_keys = ON;\n\n" : "\n") + statements.join("\n\n") + "\n";
 }
@@ -258,4 +260,48 @@ export function generateProjectQualityChecks(project: DatabaseProject): ProjectQ
     }
   }
   return result;
+}
+
+export interface ProjectMigrationPlan { sql: string; changes: string[]; blockers: string[] }
+/**
+ * Compare validated draft snapshots. Emit only safe additive schema changes;
+ * any removal, rename or changed existing column blocks the entire SQL export.
+ */
+export function planProjectMigration(previous: DatabaseProject, next: DatabaseProject): ProjectMigrationPlan {
+  const errors = [...validateProject(previous), ...validateProject(next)];
+  if (previous.dialect !== next.dialect) errors.push("Migration requires the same database dialect in both snapshots.");
+  if (errors.length) return { sql: "", changes: [], blockers: [...new Set(errors)] };
+  const d = next.dialect;
+  const statements: string[] = [], blockers: string[] = [], changes: string[] = [];
+  const oldTables = new Map(previous.tables.map((t) => [t.name, t]));
+  const newTables = new Map(next.tables.map((t) => [t.name, t]));
+  for (const old of previous.tables) {
+    const current = newTables.get(old.name);
+    if (!current) { blockers.push("Removed or renamed table requires manual migration: " + old.name); continue; }
+    const oldColumns = new Map(old.columns.map((c) => [c.name, c]));
+    const nextColumns = new Map(current.columns.map((c) => [c.name, c]));
+    for (const c of old.columns) {
+      const updated = nextColumns.get(c.name);
+      if (!updated) { blockers.push("Removed or renamed column requires manual migration: " + old.name + "." + c.name); continue; }
+      const shape = (x: ProjectColumn) => [x.type, x.primaryKey, x.nullable, x.unique, x.reference?.table ?? "", x.reference?.column ?? ""];
+      if (JSON.stringify(shape(c)) !== JSON.stringify(shape(updated))) blockers.push("Changed existing column requires manual migration: " + old.name + "." + c.name);
+    }
+    for (const c of current.columns) if (!oldColumns.has(c.name)) {
+      if (!c.nullable || c.primaryKey || c.unique || c.reference) {
+        blockers.push("New constrained/non-null column requires manual migration: " + old.name + "." + c.name);
+        continue;
+      }
+      const check = c.type === "boolean" && d === "sqlite" ? " CHECK (" + quote(c.name,d) + " IN (0, 1))" : "";
+      statements.push("ALTER TABLE " + quote(old.name,d) + " ADD COLUMN " + quote(c.name,d) + " " + sqlType(c.type,d) + check + ";");
+      changes.push("Add nullable column " + old.name + "." + c.name);
+    }
+  }
+  for (const t of dependencies(next)) if (!oldTables.has(t.name)) {
+    statements.push(renderProjectTable(t,d)); changes.push("Create table " + t.name);
+  }
+  // No partial script if a change needs a manual decision.
+  if (blockers.length) return { sql: "", changes, blockers };
+  return { sql: statements.length ? "-- Additive migration preview; verify the real schema before applying.\n" +
+      (d === "sqlite" ? "PRAGMA foreign_keys = ON;\n\n" : "\n") + statements.join("\n\n") + "\n" : "",
+    changes, blockers: [] };
 }

@@ -13,5 +13,7 @@ export const projectStudioMessages = {
   resultColumns: "Result columns", filter: "Filter column", operator: "Operator", value: "Filter value", order: "Sort column",
   direction: "Direction", limit: "Row limit (1–1000)", noPreview: "Fix the errors to generate a preview.", parameters: "Prepared query parameters",
   copy: "Copy SQL", copyJson: "Copy JSON", exportApi: "Export OpenAPI JSON", exportQuality: "Export quality SQL", exportQuery: "Export prepared query JSON", exportSql: "Export SQL", exportProject: "Export project JSON",
+  migration: "Migration plan", migrationHint: "Capture a draft baseline, then edit the schema and compare. Up to 10 temporary snapshots are kept in this Studio instance; destructive or constrained changes block SQL export. Verify the actual database schema first.",
+  captureSnapshot: "Capture baseline", baseline: "Compare against baseline", noChanges: "No schema changes detected.", noMigration: "No additive migration SQL available.",
   close: "Close", copied: "Preview copied.", exported: "Export completed.",
 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createProject, generateProjectQuery, generateProjectSql, validateProject, newProjectColumn, generateProjectApiContract, generateProjectQualityChecks } from "./projectStudio";
+import { createProject, generateProjectQuery, generateProjectSql, validateProject, newProjectColumn, generateProjectApiContract, generateProjectQualityChecks, planProjectMigration } from "./projectStudio";
 
 describe("offline database project studio", () => {
   it.each(["blank", "gym", "school", "shop"] as const)("generates valid starter schema for %s", (template) => {
@@ -77,5 +77,18 @@ describe("offline API and quality planning", () => {
     expect(checks.some(c => c.id === "memberships.member_id.reference")).toBe(true);
     expect(checks.some(c => c.id === "plans.name.unique")).toBe(true);
     expect(checks.every(c => c.sql.startsWith("SELECT COUNT(*) AS violation_count"))).toBe(true);
+  });
+});
+
+describe("additive draft migrations", () => {
+  it("generates nullable additions and blocks unsafe mixed changes", () => {
+    const a = createProject("blank");
+    const b = createProject("blank");
+    b.tables[0].columns.push(newProjectColumn("note"));
+    expect(planProjectMigration(a,b).sql).toContain('ALTER TABLE "items" ADD COLUMN "note"');
+    b.tables[0].columns[1].type = "text";
+    const blocked = planProjectMigration(a,b);
+    expect(blocked.blockers.length).toBeGreaterThan(0);
+    expect(blocked.sql).toBe("");
   });
 });

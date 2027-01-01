@@ -8,7 +8,7 @@ import { copyToClipboard } from "@/lib/common/clipboard";
 import { saveTextFile, sanitizeExportBaseName } from "@/lib/export/saveTextFile";
 import {
   PROJECT_COLUMN_TYPES, PROJECT_DIALECTS, PROJECT_TEMPLATES, createProject, newProjectColumn, newProjectTable,
-  validateProject, generateProjectSql, generateProjectQuery, generateProjectApiContract, generateProjectQualityChecks, type ProjectTemplateId, type ProjectColumn, type QueryOperator,
+  validateProject, generateProjectSql, generateProjectQuery, generateProjectApiContract, generateProjectQualityChecks, planProjectMigration, type DatabaseProject, type ProjectTemplateId, type ProjectColumn, type QueryOperator,
 } from "@/lib/projectStudio/projectStudio";
 
 const { t } = useI18n();
@@ -16,7 +16,20 @@ const open = defineModel<boolean>("open", { default: false });
 const template = ref<ProjectTemplateId>("blank");
 const project = ref(createProject("blank"));
 const selectedTable = ref(0);
-const view = ref<"schema" | "query" | "api" | "quality">("schema");
+const view = ref<"schema" | "query" | "api" | "quality" | "migration">("schema");
+const snapshots = ref<{ id: number; project: DatabaseProject }[]>([]);
+const baselineId = ref(0);
+let nextSnapshotId = 1;
+const baseline = computed(() => snapshots.value.find((snapshot) => snapshot.id === baselineId.value));
+const migrationPlan = computed(() => baseline.value ? planProjectMigration(baseline.value.project, project.value) : { sql: "", changes: [], blockers: [] });
+function captureSnapshot() {
+  if (errors.value.length) return;
+  const id = nextSnapshotId++;
+  snapshots.value.push({ id, project: JSON.parse(JSON.stringify(project.value)) as DatabaseProject });
+  if (snapshots.value.length > 10) snapshots.value.shift();
+  baselineId.value = id;
+  status.value = "";
+}
 const resultColumns = ref<string[]>([]);
 const filterColumn = ref("");
 const filterOperator = ref<QueryOperator>("=");
@@ -46,6 +59,7 @@ const preview = computed(() => {
   if (errors.value.length) return "";
   if (view.value === "schema") return schemaSql.value;
   if (view.value === "query") return queryResult.value.sql;
+  if (view.value === "migration") return migrationPlan.value.sql;
   if (view.value === "api") return JSON.stringify(generateProjectApiContract(project.value), null, 2);
   return generateProjectQualityChecks(project.value).map((check) => "-- " + check.description + "\n" + check.sql).join("\n\n");
 });
@@ -128,7 +142,7 @@ function exportPreview() {
   const queryMode = view.value === "query";
   const contents = queryMode ? JSON.stringify({ dialect: project.value.dialect, sql, parameters: queryResult.value.parameters }, null, 2) : sql;
   const jsonMode = queryMode || view.value === "api";
-  const name = exportBase.value + (queryMode ? "-prepared-query.json" : view.value === "api" ? "-openapi.json" : view.value === "quality" ? "-quality-checks.sql" : ".sql");
+  const name = exportBase.value + (queryMode ? "-prepared-query.json" : view.value === "api" ? "-openapi.json" : view.value === "quality" ? "-quality-checks.sql" : view.value === "migration" ? "-migration.sql" : ".sql");
   void perform(async () => {
     const saved = await saveTextFile(contents, name, jsonMode ? "JSON" : "SQL", jsonMode ? "json" : "sql");
     if (saved) status.value = t("projectStudio.exported");
@@ -216,6 +230,7 @@ function exportProject() {
               <Button size="sm" :variant="view === 'query' ? 'default' : 'outline'" @click="view = 'query'">{{ t("projectStudio.query") }}</Button>
               <Button size="sm" :variant="view === 'api' ? 'default' : 'outline'" @click="view = 'api'">{{ t("projectStudio.api") }}</Button>
               <Button size="sm" :variant="view === 'quality' ? 'default' : 'outline'" @click="view = 'quality'">{{ t("projectStudio.quality") }}</Button>
+              <Button size="sm" :variant="view === 'migration' ? 'default' : 'outline'" @click="view = 'migration'">{{ t("projectStudio.migration") }}</Button>
             </div>
             <ul v-if="errors.length" role="alert" class="list-disc space-y-1 pl-4 text-xs text-destructive">
               <li v-for="error in errors" :key="error">{{ error }}</li>
@@ -254,8 +269,24 @@ function exportProject() {
               </div>
               <p v-if="queryResult.error" role="alert" class="text-xs text-destructive">{{ queryResult.error }}</p>
             </template>
+            <template v-if="view === 'migration'">
+              <p class="text-xs text-muted-foreground">{{ t("projectStudio.migrationHint") }}</p>
+              <Button size="sm" variant="outline" :disabled="errors.length > 0" @click="captureSnapshot">{{ t("projectStudio.captureSnapshot") }}</Button>
+              <label v-if="snapshots.length" class="block space-y-1 text-xs">{{ t("projectStudio.baseline") }}
+                <select v-model.number="baselineId" class="h-8 w-full rounded-md border bg-background px-2">
+                  <option v-for="snapshot in snapshots" :key="snapshot.id" :value="snapshot.id">#{{ snapshot.id }} — {{ snapshot.project.name }} ({{ snapshot.project.dialect }})</option>
+                </select>
+              </label>
+              <p v-if="baseline && !migrationPlan.changes.length && !migrationPlan.blockers.length" class="text-xs text-muted-foreground">{{ t("projectStudio.noChanges") }}</p>
+              <ul v-if="migrationPlan.blockers.length" role="alert" class="list-disc space-y-1 pl-4 text-xs text-destructive">
+                <li v-for="blocker in migrationPlan.blockers" :key="blocker">{{ blocker }}</li>
+              </ul>
+              <ul v-if="migrationPlan.changes.length" class="list-disc space-y-1 pl-4 text-xs">
+                <li v-for="change in migrationPlan.changes" :key="change">{{ change }}</li>
+              </ul>
+            </template>
             <p v-if="view === 'api' || view === 'quality'" class="text-xs text-muted-foreground">{{ t(view === "api" ? "projectStudio.apiHint" : "projectStudio.qualityHint") }}</p>
-            <pre class="max-h-64 select-text overflow-auto whitespace-pre-wrap break-all rounded-md bg-muted p-3 text-xs" data-native-clipboard>{{ preview || t("projectStudio.noPreview") }}</pre>
+            <pre class="max-h-64 select-text overflow-auto whitespace-pre-wrap break-all rounded-md bg-muted p-3 text-xs" data-native-clipboard>{{ preview || t(view === "migration" ? "projectStudio.noMigration" : "projectStudio.noPreview") }}</pre>
             <div v-if="view === 'query' && preview" class="space-y-1">
               <p class="text-xs font-medium">{{ t("projectStudio.parameters") }}</p>
               <pre class="max-h-32 select-text overflow-auto whitespace-pre-wrap break-all rounded-md bg-muted p-2 text-xs" data-native-clipboard>{{ JSON.stringify(queryResult.parameters, null, 2) }}</pre>
