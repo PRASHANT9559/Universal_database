@@ -31,3 +31,11 @@
 
 ## Owner decision gate
 Owner main report review karega. [Feature register](../features/FEATURE_MATRIX.md) mein approval ke baad implementation scope record hoga. Further file-by-file trace, test execution, driver matrix and source-level gap analysis isi folder mein update karna. Abhi 9 additional reports ready aur report 01 Hinglish mein updated; ye final comprehensive audit nahi hai.
+
+## Cleanup phase 01 — 2027-01-01
+- Owner ne useless files/folders remove karne ko kaha. Safe cleanup pehle isolated codex/workspace branch par.
+- Full tree scan: 8,632 tracked blobs before cleanup (including 13 codex docs). 122 identical-content groups, 130 extra same-content paths; same blob ka matlab unused nahi (app/docs assets separately referenced ho sakte hain). Do zero-byte .gitkeep placeholders aur do vendored Cargo.toml.orig files intentionally preserve ki.
+- Root `handoff.md`: purana upstream OpenCode session handoff, local developer environment aur obsolete `crates/dbx-core/src/query.rs` path refer karta hai. Repository code search `handoff.md` ke liye koi result nahi diya, lekin code search full dependency proof nahi. Root se remove kiya; original Git history mein recoverable hai. [Historical source](https://github.com/PRASHANT9559/Universal_database/blob/b54be070a86596c3e8d073b6dc4adac8fc13e838/handoff.md).
+- Historical technical warning preserve: schema diff deployment mein non-transactional DDL (e.g. MySQL/Oracle) ke partial failure ko rolled_back report karne ka risk us handoff mein tha. Yeh old observation hai, current bug confirm nahi. Relevant current code ko independently verify karna.
+- CNB config/.ide integration, multilingual docs, duplicate assets, driver libraries, tests, vendor, lockfiles aur platform packaging ko abhi delete nahi kiya. Yeh actual dependencies ya optional scope ho sakte hain. Full unused code/dependency proof aur owner scope approval pending.
+- Build/test execution nahi hua; cleanup documentation-only hai. Main/upstream untouched.
