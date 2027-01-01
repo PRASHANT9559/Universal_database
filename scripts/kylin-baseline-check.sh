@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 麒麟 V10 / 统信 UOS 桌面端适配基线自检。
+# Baseline self-check for Kylin V10 / UnionTech UOS desktop compatibility.
 #
-# 用法：
+# Usage:
 #   ./scripts/kylin-baseline-check.sh
-#   ./scripts/kylin-baseline-check.sh --deb ./dbx-kylin_<版本>_amd64.deb
+#   ./scripts/kylin-baseline-check.sh --deb ./dbx-kylin_<version>_amd64.deb
 #
-# 退出码：0 全部通过；1 存在阻断项（FAIL）；2 参数错误。
+# Exit codes: 0 all checks passed; 1 blocking failures (FAIL); 2 invalid arguments.
 set -uo pipefail
 
 DEB=""
@@ -40,7 +40,7 @@ fail() {
   FAILURES+=("$1")
 }
 
-# version_ge <actual> <required>：语义化三段版本比较
+# version_ge <actual> <required>: semantic three-part version comparison
 version_ge() {
   printf '%s\n%s\n' "$2" "$1" | sort -V -C
 }

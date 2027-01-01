@@ -25,3 +25,4 @@ Yeh Prashant (owner/reviewer) aur Codex (execution/verification) ka project reco
 | D-004 | Isolated codex/workspace branch se review. |
 | D-005 | Sabhi Codex documentation Roman Hinglish. |
 | D-006 | Nine additional audit reports approved, application code implementation nahi. |
+| D-007 | Extra deletions stop; owner ne Phase 01 English normalization approve ki. Source/docs English, codex Hinglish; intentional localization aur test fixtures preserve. |
