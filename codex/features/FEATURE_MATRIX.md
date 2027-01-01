@@ -1,28 +1,31 @@
-# Feature Register & Implementation Matrix
+# Feature Register aur Implementation Matrix
 
-**Status:** planning / inventory pending. No product feature has been approved for implementation at workspace initialization. Existing DBX capabilities will be inventoried from audit evidence before adding new work.
+**Status:** Existing source capability discovery initial checkpoint. Abhi naye product feature ka implementation approved nahi hai.
 
-## Planning totals
-| Metric | Count |
-|---|---:|
+| Metric | State |
+|---|---|
+| Unique static evidence entries | 93 (actual product feature count nahi) |
+| Fully verified existing feature total | Unverified |
 | Approved new features | 0 |
-| Implemented new features under this workspace | 0 |
-| Verified existing capabilities | Not yet counted |
-| Proposed new features awaiting audit and explicit approval | Not yet baselined |
+| Implemented new features | 0 |
+| Runtime-verified new features | 0 |
 
-## Register
-| ID | Feature | Origin (existing/new/improvement) | Audit evidence | Discussion/decision | Owner approval | Implementation | Test evidence |
-|---|---|---|---|---|---|---|---|
+Existing inventory: [10_MASTER_FEATURE_MATRIX.md](../audit/10_MASTER_FEATURE_MATRIX.md). Main review: [MASTER_REPORT.md](../audit/MASTER_REPORT.md).
 
-No product feature rows yet. Do not invent counts or treat earlier brainstorming as approved scope.
+## Discussed proposal areas (abhi approved nahi)
+| Area | Status |
+|---|---|
+| Beginner/Developer/Enterprise UX | Proposed, audit pending |
+| English-first / Hindi localization | Proposed, key parity pending |
+| No-code industry templates | Proposed, audit pending |
+| Public API / SDK generation | Proposed, boundary audit pending |
+| Security / backup / recovery improvements | Proposed, runtime validation pending |
+| AI & automation enhancements | Proposed, capability audit pending |
+| Monitoring / analytics | Proposed, benchmarks pending |
+| Testing & production release | Proposed, scope pending |
 
-## Classification
-- Existing: source evidence confirms a capability; record runtime/test limits.
-- Partial: meaningful implementation exists but uncovered behavior is explicit.
-- Missing: evidence-based gap, not merely a search failure.
-- Unverified: insufficient evidence.
-- Proposed: potential new feature, not approved.
-- Approved: explicit owner authorization for the specific scope.
-- Implementing / implemented / verified: execution and test evidence are tracked separately.
+## Approved implementation register
+| ID | Name | Existing/new/improvement | Source evidence | Owner approval | Implementation status | Test evidence |
+|---|---|---|---|---|---|---|
 
-Each substantial approved feature can receive its own specification here when agreed; keep decisions, acceptance criteria, source paths, tests, dependencies and status linked. Use [master audit](../audit/MASTER_REPORT.md) as the review gate.
+Koi approved feature row abhi nahi. Specific feature ka decision hone par ID, acceptance criteria, source paths, test aur status record karo. Source signal ko completed implementation mat bolo.

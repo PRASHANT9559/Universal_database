@@ -1,29 +1,27 @@
 # Codex Project Workspace
 
-Shared working record for Universal_database: Prashant (owner/reviewer) and Codex (execution and verification). Maintain project-relevant decisions here, not private chat transcripts or sensitive information. This repository is public.
+Yeh Prashant (owner/reviewer) aur Codex (execution/verification) ka project record hai. Sabhi Codex documents Roman Hinglish mein likhenge; source paths, identifiers aur technology names original form mein rahenge.
 
 ## Structure
-- [audit/MASTER_REPORT.md](audit/MASTER_REPORT.md): single review entry point and evidence index.
-- [audit/01_REPOSITORY_MAP.md](audit/01_REPOSITORY_MAP.md): measured baseline inventory.
-- [features/FEATURE_MATRIX.md](features/FEATURE_MATRIX.md): discussed features, approvals, implementation and test status.
+- [Master audit report](audit/MASTER_REPORT.md): ek consolidated review entry.
+- [Audit folder](audit/): source evidence aur topic reports.
+- [Feature matrix](features/FEATURE_MATRIX.md): proposed/approved/implemented/verified ka record.
 
-Add files or subfolders only when agreed scope requires them. Keep each audit topic and each substantial feature in its own file when justified. No speculative placeholder reports.
+## Hamare agreed rules
+1. Codex khud work karega; owner ko kisi aur AI ko prompt dena nahi padega.
+2. Pehle scope/discussion aur evidence, phir owner review/explicit approval, phir implementation.
+3. Har relevant technical decision isi folder mein record hoga; agreed topic ke liye hi nayi file/folder.
+4. Code/source evidence, actual test result aur unverified claims alag rakho. Fake completion nahi.
+5. Feature work ke baad acceptance criteria, source paths aur tests update karo.
+6. Main aur upstream DBX unchanged rakho jab tak owner merge approve nahi karta.
+7. Repo public hai; passwords, credentials, personal data ya private chat transcripts store nahi karne.
 
-## Working agreement
-1. Codex performs the work directly; the owner is not required to run prompts in another agent.
-2. Discuss scope, record the decision, audit source evidence, and update the master report for review.
-3. Owner reviews the consolidated report and explicitly approves each implementation batch. No feature code changes based on unapproved proposals.
-4. Implement only approved feature IDs; preserve existing functionality, license notices, and test evidence. Mark unverified claims honestly.
-5. Update the feature register and master report after every meaningful change. Do not label a feature done without evidence.
-6. Keep main and upstream DBX unchanged during review; use the owner's work branch. Merge only after explicit owner approval.
-7. Never record passwords, tokens, connection strings, personal data or verbatim private conversations in this public repository.
-
-## Initial decision record
-| ID | Decision | State |
-|---|---|---|
-| D-001 | Codex performs audits and development; owner reviews and approves | Agreed |
-| D-002 | Organize the project collaboration in codex/audit and codex/features | Agreed |
-| D-003 | Inventory DBX before deciding what to add | Agreed |
-| D-004 | Use an isolated review branch initially, preserve main and upstream | Recorded safeguard; owner controls merge |
-
-Initial workspace creation does not approve any new product feature or source-code modification.
+## Decisions
+| ID | Decision |
+|---|---|
+| D-001 | Codex work karega aur Prashant review/approval denge. |
+| D-002 | codex/audit aur codex/features fixed structure. |
+| D-003 | Existing source ki capability discovery pehle. |
+| D-004 | Isolated codex/workspace branch se review. |
+| D-005 | Sabhi Codex documentation Roman Hinglish. |
+| D-006 | Nine additional audit reports approved, application code implementation nahi. |
