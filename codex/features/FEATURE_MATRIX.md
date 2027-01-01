@@ -1,18 +1,18 @@
 # Feature Register aur Implementation Matrix
 
-**Status:** Existing source capability discovery initial checkpoint. Abhi naye product feature ka implementation approved nahi hai.
+**Status:** Owner ne F-001–F-008 ko ek saath approve kiya. Batch 01 implementation branch par hai; full application runtime verification pending. Baar-baar approval nahi poochhna hai.
 
 | Metric | State |
 |---|---|
 | Unique static evidence entries | 93 (actual product feature count nahi) |
 | Fully verified existing feature total | Unverified |
-| Approved new features | 0 |
-| Implemented new features | 0 |
-| Runtime-verified new features | 0 |
+| Approved feature groups | 8 |
+| Feature groups with initial implementation | 4 (F-001, F-002, F-005, F-006; limited scope) |
+| Full application runtime-verified feature groups | 0; standalone core SQL checks executed |
 
 Existing inventory: [10_MASTER_FEATURE_MATRIX.md](../audit/10_MASTER_FEATURE_MATRIX.md). Main review: [MASTER_REPORT.md](../audit/MASTER_REPORT.md).
 
-## Discussed proposal areas (abhi approved nahi)
+## Broader discussion areas (scope according to approved register)
 | Area | Status |
 |---|---|
 | Beginner/Developer/Enterprise UX | Proposed, audit pending |
@@ -27,8 +27,16 @@ Existing inventory: [10_MASTER_FEATURE_MATRIX.md](../audit/10_MASTER_FEATURE_MAT
 ## Approved implementation register
 | ID | Name | Existing/new/improvement | Source evidence | Owner approval | Implementation status | Test evidence |
 |---|---|---|---|---|---|---|
+| F-001 | No-Code Project Wizard + starter templates | New offline builder | [Core](../../apps/desktop/src/lib/projectStudio/projectStudio.ts), [UI](../../apps/desktop/src/components/projectStudio/ProjectStudioDialog.vue) | Approved | Initial UI/core: 3 engines, 4 templates, editable tables/columns/FKs, SQL/JSON export; live execute and import not implemented | Standalone SQLite DDL/constraints executed; full Vue build pending |
+| F-002 | Visual Query Builder | New draft-table SELECT builder | [Core](../../apps/desktop/src/lib/projectStudio/projectStudio.ts), [UI](../../apps/desktop/src/components/projectStudio/ProjectStudioDialog.vue) | Approved | Initial: column selection, one parameterized filter, sort and bounded row limit; joins/live DB schema/execute pending | SQLite prepared query executed, invalid columns/limit and injection checks passed |
+| F-003 | Database Workspace Profiles | Improvement | Existing grouping/safety | Approved | Queued | Pending |
+| F-004 | Schema Change History and Migration Planner | Improvement | Existing schema diff | Approved | Queued | Pending |
+| F-005 | REST API / SDK generator | New | [Core](../../apps/desktop/src/lib/projectStudio/projectStudio.ts), [UI](../../apps/desktop/src/components/projectStudio/ProjectStudioDialog.vue) | Approved | Partial: read-only OpenAPI 3.1 contract export only; no generated server, auth implementation or SDK yet | Contract structure checked |
+| F-006 | Data Quality Rules and report | New | [Core](../../apps/desktop/src/lib/projectStudio/projectStudio.ts), [UI](../../apps/desktop/src/components/projectStudio/ProjectStudioDialog.vue) | Approved | Partial: required, unique, orphan FK read-only SQL export; live results/report UI pending | 23 generated checks executed on SQLite fixture, expected violations verified |
+| F-007 | Workflow Builder and Automation | Improvement | Existing scheduler | Approved | Queued | Pending |
+| F-008 | AI Guided Database Wizard | Improvement | Existing AI/MCP approval | Approved | Queued | Pending |
 
-Koi approved feature row abhi nahi. Specific feature ka decision hone par ID, acceptance criteria, source paths, test aur status record karo. Source signal ko completed implementation mat bolo.
+Approved register update: acceptance criteria, tests aur implementation details neeche Batch 01 mein recorded hain. Source signal ko completed implementation mat bolo.
 
 ## Feature-first priority decision — 2027-01-01
 Owner ne language normalization apne PC/local LLM ke liye defer kiya. Full compilation, integration/real database testing aur performance benchmarking local PC par honge. Online work ka main focus useful feature development aur existing facilities ka reuse hai. Har online change ke saath available static checks, reviewed diff aur basic feature-level test design preserve honge; runtime pass claim nahi karna.
@@ -41,7 +49,7 @@ Baseline `bf6c9212b60e7b5ad73b5d5b5532ec6a2c8395e8`. Recursive tree + 16 targete
 - [Session diagnostics](https://github.com/PRASHANT9559/Universal_database/blob/bf6c9212b60e7b5ad73b5d5b5532ec6a2c8395e8/apps/desktop/src/components/admin/SessionDiagnostics.vue), [Web auth](https://github.com/PRASHANT9559/Universal_database/blob/bf6c9212b60e7b5ad73b5d5b5532ec6a2c8395e8/crates/dbx-web/src/auth.rs), backup and native scheduler signals. In features ko duplicate nahi karna.
 - Tree filename scan mein visual-query-builder / public API-generator specific paths nahi mile; ye missing capability ka conclusive proof nahi. Implementation se pehle targeted full flow trace karna.
 
-### Proposed implementation order (specific scope approval pending)
+### Approved implementation order (blanket owner approval received)
 | ID | Proposed feature | Reuse / approach | Priority |
 |---|---|---|---|
 | F-001 | Database Project Wizard + offline industry schema templates | Welcome UI, existing diagram draft/model/SQL and schema preview tools | First |
@@ -53,4 +61,11 @@ Baseline `bf6c9212b60e7b5ad73b5d5b5532ec6a2c8395e8`. Recursive tree + 16 targete
 | F-007 | Workflow builder / task automation | Existing scheduler and permission gates | Later |
 | F-008 | AI guided database wizard | Existing AI agent/MCP/tool-approval; optional provider | Later |
 
-First feature proposal F-001: select SQLite/PostgreSQL/MySQL engine as supported subset, select starter/blank template, customize table/relations, validate and preview DDL, save/export script locally or execute only after confirmation on selected target; no auto-connected external server. Domain templates Gym, Shop, School initial candidates. Exact scope and schema approval pending. Proposed items are not yet approved implementation rows.
+First feature proposal F-001: select SQLite/PostgreSQL/MySQL engine as supported subset, select starter/blank template, customize table/relations, validate and preview DDL, save/export script locally or execute only after confirmation on selected target; no auto-connected external server. Domain templates Gym, Shop, School initial candidates. Owner approval received; starter template schemas are engineering examples, not production-ready industry certifications.
+
+
+## Batch 01 — Offline Project Studio
+- Entry point: Welcome Screen ke intro aur workspace shortcuts. Existing Tauri/Vue UI aur saveTextFile/copyToClipboard reuse kiye. New English message namespace fallback; external model, API provider ya server ki zaroorat nahi.
+- Actual standalone verification: Node 24 standalone TS, 23 schema/query checks including SQLite DDL/foreign-key/order/parameter execution, injection-like input separated. PostgreSQL/MySQL generated SQL text only (live database nahi). API contract structure and 23 SQLite quality queries executed on isolated fixture (required/duplicate/orphan counts checked). Vitest spec added, actual full repo Vitest/Vue build pending due unavailable dependencies. No production data used.
+- Limits: draft-only schema; single-column PK, no cycles except self-reference, fixed column types, no automatic IDs, exports only. API contract draft, not runnable backend; quality SQL read-only and no live report. No queries auto-execute from the UI. Full build and integration testing PC par pending; branch main mein merge nahi till UI verification feasible.
+- F-003/004/007/008 queue mein approved hain. F-002/005/006 remaining scope continue without repeated approval; no claims of completion until actual evidence.

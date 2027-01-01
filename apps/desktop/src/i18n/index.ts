@@ -1,5 +1,6 @@
 import { createI18n } from "vue-i18n";
 import en from "./locales/en";
+import { projectStudioMessages } from "./projectStudioMessages";
 import { localePreference } from "./localePreference";
 import { safeLocalStorageGet } from "@/lib/backend/safeStorage";
 import { persistAppLocale } from "@/lib/app/appAppearance";
@@ -99,7 +100,7 @@ const i18n = createI18n({
   locale: initialLocale,
   fallbackLocale: defaultLocale,
   messages: {
-    en,
+    en: { ...en, projectStudio: projectStudioMessages },
   },
 });
 const i18nGlobal = i18n.global as unknown as I18nGlobal;

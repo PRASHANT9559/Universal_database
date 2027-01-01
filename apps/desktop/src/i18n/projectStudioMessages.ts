@@ -1,0 +1,17 @@
+export const projectStudioMessages = {
+  title: "Database Project Studio", description: "Design starter schemas, prepared SELECT queries, draft API contracts and quality checks offline. Nothing is executed.",
+  open: "Create database project", name: "Project name", engine: "Database engine", template: "Starter template",
+  engines: { sqlite: "SQLite", postgresql: "PostgreSQL", mysql: "MySQL" },
+  templates: { blank: "Blank", gym: "Gym management", school: "School management", shop: "Shop" },
+  loadTemplate: "Load template (replaces draft)", tables: "Tables", addTable: "Add table", unnamed: "Unnamed",
+  tableName: "Table name", removeTable: "Remove table", column: "Column name", type: "Type", remove: "Remove",
+  primary: "Primary key", nullable: "Nullable", unique: "Unique", reference: "Foreign-key target", none: "None",
+  invalidReference: "Invalid reference (select a valid target)", addColumn: "Add column",
+  schema: "Schema SQL", query: "Visual SELECT", api: "API contract", quality: "Data quality",
+  apiHint: "Draft OpenAPI contract only. It does not create or run a server; review exposed fields, authentication and permissions.",
+  qualityHint: "Read-only violation-count SQL for required fields, unique keys and foreign keys. Review and run in a database editor.", queryHint: "Uses the selected draft table. Values are exported separately as parameters; this query is not executed.",
+  resultColumns: "Result columns", filter: "Filter column", operator: "Operator", value: "Filter value", order: "Sort column",
+  direction: "Direction", limit: "Row limit (1–1000)", noPreview: "Fix the errors to generate a preview.", parameters: "Prepared query parameters",
+  copy: "Copy SQL", copyJson: "Copy JSON", exportApi: "Export OpenAPI JSON", exportQuality: "Export quality SQL", exportQuery: "Export prepared query JSON", exportSql: "Export SQL", exportProject: "Export project JSON",
+  close: "Close", copied: "Preview copied.", exported: "Export completed.",
+};

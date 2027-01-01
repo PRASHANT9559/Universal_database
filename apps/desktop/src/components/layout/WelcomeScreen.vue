@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import ProjectStudioDialog from "@/components/projectStudio/ProjectStudioDialog.vue";
 import { useI18n } from "vue-i18n";
 import { ArrowRight, Code2, Database, DatabaseZap, Download, FilePlus2, History, Plus, Search, Settings2, ShieldCheck, Sparkles, Table2 } from "@lucide/vue";
 import DatabaseIcon from "@/components/icons/DatabaseIcon.vue";
@@ -45,6 +46,7 @@ const emit = defineEmits<{
 type ImportSource = "dbx" | "navicat" | "dbeaver" | "datagrip" | "sqlark" | "rdm" | "another-redis";
 
 const { t } = useI18n();
+const projectStudioOpen = ref(false);
 
 const importSourceItems = computed(() => [
   { value: "dbx", label: t("sidebar.importDbx") },
@@ -81,6 +83,9 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
             <div class="mt-5 flex flex-wrap items-center gap-2 @2xl:mt-7">
               <button type="button" class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90" @click="emit('new-connection')">
                 <Plus class="h-4 w-4" /> {{ t("welcome.introNewConnection") }} <ArrowRight class="h-3.5 w-3.5" />
+              </button>
+              <button type="button" class="inline-flex h-9 items-center gap-2 rounded-md border bg-background/70 px-4 text-sm font-medium transition-colors hover:bg-muted" @click="projectStudioOpen = true">
+                <Database class="h-4 w-4" /> {{ t("projectStudio.open") }}
               </button>
               <LightDropdown
                 model-value=""
@@ -195,6 +200,9 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
             <button class="flex min-w-0 items-center gap-2 overflow-hidden rounded-md px-3 py-2 text-left text-sm hover:bg-muted/50" @click="emit('new-connection')">
               <Plus class="h-4 w-4 shrink-0" /> <span class="min-w-0 truncate">{{ t("toolbar.newConnection") }}</span>
             </button>
+            <button type="button" class="flex min-w-0 items-center gap-2 overflow-hidden rounded-md px-3 py-2 text-left text-sm hover:bg-muted/50" @click="projectStudioOpen = true">
+              <Database class="h-4 w-4 shrink-0" /> <span class="min-w-0 truncate">{{ t("projectStudio.open") }}</span>
+            </button>
             <button v-if="canNewQuery" class="flex min-w-0 items-center gap-2 overflow-hidden rounded-md px-3 py-2 text-left text-sm hover:bg-muted/50" @click="emit('new-query')">
               <FilePlus2 class="h-4 w-4 shrink-0" /> <span class="min-w-0 truncate">{{ t("toolbar.newQuery") }}</span>
             </button>
@@ -262,6 +270,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
         <a href="#" class="hover:text-foreground transition-colors" @click.prevent="emit('open-github')">GitHub</a>
       </div>
     </div>
+    <ProjectStudioDialog v-model:open="projectStudioOpen" />
   </div>
 </template>
 
