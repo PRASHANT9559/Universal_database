@@ -1,6 +1,6 @@
 # Universal Database — 4-phase feature roadmap
 
-**40 proposed feature groups · F-009 se F-048 · har phase mein 10**
+**40 feature groups · F-009 se F-048 · har phase mein 10**
 
 [Existing register](FEATURE_MATRIX.md) mein F-001 se F-008 ka status hai. [Feature summary](../FEATURE_SUMMARY.md) se pehle ka kaam check karo. Jahan scope overlap hota hai, existing implementation ko extend karo aur dono IDs ka reference rakho.
 
@@ -8,17 +8,21 @@ Har checkbox ke saath uska expected result diya hai. Kaam shuru karte waqt neech
 
 ## Phase 1 — Core Backend
 
+Owner ne sabhi 10 groups approve kiye hain. [Phase 1 setup aur API guide](../../services/platform/README.md) · [Implementation](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) · [Integration tests](../../services/platform/test/platform.test.js)
+
+Tick ka scope local SQLite platform aur neeche diye tests hain. Live VPS aur poora Rust integration abhi pending hain. F-018 ka code hai, lekin end-to-end verification tak checkbox khula hai.
+
 **Priority critical.** Pehla goal hai ki ek application apne users, data aur API access ko safely manage kar sake.
 
-- [ ] **F-009 · Automatic REST API Generator** — F-005 ke OpenAPI draft se selected tables ke live endpoints banao. Allowed aur denied requests dono test karo.
-- [ ] **F-010 · Application Authentication System** — Har app ke end users ke liye signup, login, logout aur password reset verify karo. Dashboard login alag rahe.
-- [ ] **F-011 · User Management Dashboard** — Admin users ko search, invite, suspend aur reactivate kar sake. Suspended user ka access rukna chahiye.
-- [ ] **F-012 · Role-Based Access Control** — Roles ke hisaab se server par read, write aur admin permissions enforce karo.
-- [ ] **F-013 · JWT & Session Management** — Session create, refresh, expire aur revoke karne ke baad access verify karo.
-- [ ] **F-014 · File Storage Buckets** — Public aur private buckets mein upload, download, delete aur access rules test karo.
-- [ ] **F-015 · Realtime Database Events** — Supported engines par authorized subscribers ko insert, update aur delete events milen. Reconnect ka behavior verify karo.
-- [ ] **F-016 · API Keys Management** — Project ke liye limited permissions wali keys issue, rotate aur revoke karo. Logs mein secrets hide rakho.
-- [ ] **F-017 · Project & Environment Management** — F-003 ke workspace profiles ko extend karo. Development, test aur production ke connections aur secrets alag rakho.
+- [x] **F-009 · Automatic REST API Generator** — F-005 ke OpenAPI draft se selected tables ke live endpoints banao. Allowed aur denied requests dono test karo.
+- [x] **F-010 · Application Authentication System** — Har app ke end users ke liye signup, login, logout aur password reset verify karo. Dashboard login alag rahe.
+- [x] **F-011 · User Management Dashboard** — Admin users ko search, invite, suspend aur reactivate kar sake. Suspended user ka access rukna chahiye.
+- [x] **F-012 · Role-Based Access Control** — Roles ke hisaab se server par read, write aur admin permissions enforce karo.
+- [x] **F-013 · JWT & Session Management** — Session create, refresh, expire aur revoke karne ke baad access verify karo.
+- [x] **F-014 · File Storage Buckets** — Public aur private buckets mein upload, download, delete aur access rules test karo.
+- [x] **F-015 · Realtime Database Events** — Supported engines par authorized subscribers ko insert, update aur delete events milen. Reconnect ka behavior verify karo.
+- [x] **F-016 · API Keys Management** — Project ke liye limited permissions wali keys issue, rotate aur revoke karo. Logs mein secrets hide rakho.
+- [x] **F-017 · Project & Environment Management** — F-003 ke workspace profiles ko extend karo. Development, test aur production ke connections aur secrets alag rakho.
 - [ ] **F-018 · Server-Side Database Driver Manager** — Existing client switches ko server tak extend karo. Sab types default OFF hon. Admin ON kare tabhi naya connection bane. Active sessions aur jobs ko protect karo. External database service ko shutdown mat karo.
 
 ## Phase 2 — Developer Platform
@@ -72,3 +76,14 @@ Har update mein feature ID same rakho. Ek hi ID par multiple updates ho sakte ha
 
 | Date | Feature ID | Status | Kya badla aur commit | Test result | Baaki kaam |
 |---|---|---|---|---|---|
+
+| 2027-01-02 | F-009 | Verified | [SQLite Project Studio export se CRUD aur OpenAPI](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | Real Shop template, denied writes, FK, unique aur publish rollback | Doosre engines is release ke scope mein nahi hain |
+| 2027-01-02 | F-010 | Verified | [App signup, login, logout, ticket reset](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | Pending approval, password reset aur old session rejection | Email delivery F-027 mein |
+| 2027-01-02 | F-011 | Verified | [Admin user dashboard](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | Browser mein invite aur search API, suspend aur reactivate tests | Bade user sets ki pagination |
+| 2027-01-02 | F-012 | Verified | [Reader, writer, admin roles](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | Server par write aur admin denial verify hua | Per-row policies alag scope hai |
+| 2027-01-02 | F-013 | Verified | [JWT aur rotating refresh sessions](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | Expiry, replay, logout aur revocation tests | Live deployment key rotation drill |
+| 2027-01-02 | F-014 | Verified | [SQLite file buckets](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | Public read, private owner, duplicate, delete denial aur success | Large object storage alag scope hai |
+| 2027-01-02 | F-015 | Verified | [SQLite change events](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | HTTP SSE insert, replay, update, delete aur key revoke | High-load stream benchmark |
+| 2027-01-02 | F-016 | Verified | [Scoped keys](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | Reader/writer, rotate, revoke aur secret visibility tests | Production key lifecycle monitoring |
+| 2027-01-02 | F-017 | Verified | [Project aur environment provisioning](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | Alag SQLite files, data, signing keys, users aur cross-scope denial | External DBX connection profiles F-003 mein alag hain |
+| 2027-01-02 | F-018 | Partial | [Operator dashboard, shared allowlist aur Rust connection checks](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | Default OFF, non-operator deny, policy restart, Rust standalone aur Docker volume pass | Poore dbx-web build mein live drivers, active jobs aur background paths verify karne hain |

@@ -40,3 +40,7 @@ The installer uses npm to run the repository's pinned pnpm version. Use the same
 For later client launches use `node scripts/install-mode.mjs client --reuse`. Rebuild without `--reuse` after upgrades. To use a trusted HTTPS reverse proxy instead of SSH, set `DBX_BACKEND_URL=https://db.example.com` before starting the client. Only root URLs are supported. Enter the password in the application. Never include credentials in the URL.
 
 The client uses Vite preview for local use only. Keep port 4225 private. Stop with Ctrl+C. Use a separate browser profile when switching servers to isolate local state and sessions. The proxy covers HTTP and streaming under `/api`. Native desktop integrations, MCP and WebSocket forwarding are outside this client mode.
+
+## Optional managed platform
+
+With the password set as above, run `node scripts/install-mode.mjs web --platform` or `node scripts/install-mode.mjs backend-only --platform`. Keep the flag on subsequent deployments. This starts an additional Node.js service on loopback port 4226. The operator must enable server drivers before new connections can open. Standalone installations do not mount this policy. See the [operator guide](../services/platform/README.md) for SSH access, operator key retrieval, storage and API examples.

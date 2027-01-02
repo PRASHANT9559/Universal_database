@@ -19,11 +19,15 @@ node scripts/install-mode.mjs
 
 For VPS installations, set `DBX_PASSWORD` before starting the menu. The server listens on the VPS loopback interface at port `4224`. Follow the [installation guide](deploy/INSTALL.md) for prerequisites, SSH tunneling and sign-in.
 
+## Application backend
+
+Add the optional [Phase 1 platform](services/platform/README.md) with `node scripts/install-mode.mjs web --platform` or `node scripts/install-mode.mjs backend-only --platform` after setting `DBX_PASSWORD`. The separate operator console on port 4226 manages projects, application users, access keys, buckets and server driver switches. Publish a Project Studio SQLite JSON export to create empty tables, REST endpoints and realtime change streams.
+
 ## Enable a database
 
 On the Welcome screen, find **Database switches** and search for a database type. All types start **OFF**. Turn one **ON**, then open a saved connection or choose **New connection**. Enabling a type does not start a connection. Disconnect active sessions in this window before switching the type off.
 
-The desktop app or browser stores this preference locally. It controls connection attempts from that client. Other clients, direct API access, background jobs and external database servers operate independently.
+The desktop app or browser stores this preference locally. It controls connection attempts from that client. Managed deployments also require the operator to enable the driver on the server. Switching off a driver does not shut down the external database.
 
 ## Features
 
