@@ -33,7 +33,13 @@
         <code id="value"></code> <button id="hide">Dismiss</button>
       </section>
       <div id="workspace" hidden>
-        <nav><strong id="scope"></strong><button data-view="users">Users</button><button data-view="keys">API keys</button><button data-view="tables">Tables</button><button data-view="buckets">Storage</button><button data-view="drivers">Server drivers</button></nav>
+        <div id="projectBar" hidden>
+          <label>Switch environment<select id="projects"></select></label>
+        </div>
+        <nav>
+          <strong id="scope"></strong><button data-view="users">Users</button><button data-view="keys">API keys</button><button data-view="tables">Tables</button><button data-view="buckets">Storage</button><button data-view="tester">API tester</button
+          ><button data-view="drivers">Server drivers</button>
+        </nav>
         <section id="users">
           <h2>Application users</h2>
           <p>Verify the person's identity before approving a signup or sharing a reset ticket. Role and status changes end existing sessions.</p>
@@ -71,6 +77,30 @@
             <input id="bucketName" placeholder="Bucket name" required aria-label="Bucket" /><label><input type="checkbox" id="public" /> Public downloads</label><button class="primary">Create bucket</button>
           </form>
           <div id="storage"></div>
+        </section>
+        <section id="tester" hidden>
+          <h2>Test a project endpoint</h2>
+          <p>Requests stay in the open project. Uses the current credential unless you supply another bearer token. History contains only method, status and timing.</p>
+          <form id="request" autocomplete="off">
+            <label
+              >Method<select id="method">
+                <option>GET</option>
+                <option>POST</option>
+                <option>PATCH</option>
+                <option>PUT</option>
+                <option>DELETE</option>
+              </select></label
+            >
+            <label>Relative path<input required id="endpoint" value="/tables" /></label>
+            <label>Optional bearer token<input type="password" id="bearer" /></label>
+            <label>Headers (JSON)<textarea id="headers" placeholder='{"Accept":"application/json"}'></textarea></label>
+            <label>Body (JSON)<textarea id="payload" rows="5"></textarea></label>
+            <button class="primary">Send request</button>
+          </form>
+          <h3 id="status"></h3>
+          <pre id="result"></pre>
+          <h3>Recent requests</h3>
+          <ol id="history"></ol>
         </section>
         <section id="drivers" hidden>
           <h2>Server drivers · all projects</h2>

@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export function check(condition, status = 400, message = "Invalid request") {
@@ -65,6 +65,36 @@ const schema = `
   CREATE TABLE IF NOT EXISTS events (
     seq INTEGER PRIMARY KEY AUTOINCREMENT, resource TEXT NOT NULL, action TEXT NOT NULL, record_id INTEGER NOT NULL
   ) STRICT;
+  CREATE TABLE IF NOT EXISTS functions (
+    name TEXT, version INTEGER, source TEXT NOT NULL, active INTEGER NOT NULL, PRIMARY KEY(name,version)
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS invocations (
+    name TEXT, version INTEGER, status TEXT, duration_ms INTEGER, at INTEGER
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS hooks (
+    id TEXT PRIMARY KEY, resource TEXT NOT NULL REFERENCES published, action TEXT NOT NULL,
+    destination TEXT NOT NULL, UNIQUE(resource,action,destination)
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS deliveries (
+    hook TEXT REFERENCES hooks ON DELETE CASCADE, seq INTEGER REFERENCES events,
+    attempts INTEGER DEFAULT 0, next INTEGER DEFAULT 0, result TEXT DEFAULT 'pending', status INTEGER,
+    PRIMARY KEY(hook,seq)
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS pending_deliveries ON deliveries(result,next);
+  CREATE TRIGGER IF NOT EXISTS enqueue_event AFTER INSERT ON events BEGIN
+    INSERT INTO deliveries(hook,seq) SELECT id,NEW.seq FROM hooks
+    WHERE resource=NEW.resource AND action=NEW.action;
+  END;
+  CREATE TABLE IF NOT EXISTS oauth_flows (
+    state TEXT PRIMARY KEY, provider TEXT, binding TEXT, verifier TEXT, sid TEXT, expires INTEGER
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS identities (
+    provider TEXT, subject TEXT, owner TEXT NOT NULL REFERENCES users, PRIMARY KEY(provider,subject), UNIQUE(provider,owner)
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS mail_codes (
+    owner TEXT REFERENCES users, purpose TEXT, digest TEXT, attempts INTEGER, issued INTEGER, PRIMARY KEY(owner,purpose)
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS verified_email (owner TEXT PRIMARY KEY REFERENCES users, verified_at INTEGER) STRICT;
   CREATE INDEX IF NOT EXISTS event_cursor ON events(resource,seq);
 `;
 
@@ -94,6 +124,14 @@ export function workspaceStore(root) {
   }
   return {
     open,
+    list() {
+      const dir = join(root, "workspaces");
+      if (!existsSync(dir)) return [];
+      return readdirSync(dir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && /^[a-z][a-z0-9-]{0,39}$/.test(entry.name))
+        .flatMap(({ name }) => ["development", "test", "production"].filter((env) => existsSync(join(dir, name, env, "app.sqlite"))).map((env) => name + "/" + env))
+        .sort();
+    },
     close() {
       for (const scope of scopes.values()) scope.db.close();
     },

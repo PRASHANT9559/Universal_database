@@ -11,19 +11,19 @@ const now = () => Math.floor(Date.now() / 1000);
 const issuer = "universal-platform";
 const roles = ["reader", "writer", "admin"];
 
-function emailOf(body) {
+export function emailOf(body) {
   const email = body?.email;
   check(typeof email === "string" && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
   return email.toLowerCase();
 }
 
-async function passwordHash(password, salt = secret()) {
+export async function passwordHash(password, salt = secret()) {
   check(typeof password === "string" && password.length >= 12 && password.length <= 256, 400, "Password must contain 12 to 256 characters");
   const bytes = await derive(password, salt, 64, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 });
   return salt + "." + bytes.toString("hex");
 }
 
-async function tokens(scope, owner) {
+export async function tokens(scope, owner) {
   const sid = randomUUID();
   const refresh = secret();
   const issued = now();
@@ -125,7 +125,7 @@ export function identity(app, adminKey) {
     await admin(req);
     const q = req.query.q ?? "";
     check(typeof q === "string");
-    return req.scope.db.prepare("SELECT id,email,role,status FROM users WHERE instr(email,?)>0 ORDER BY email LIMIT 200").all(q.toLowerCase());
+    return req.scope.db.prepare("SELECT id,email,role,status,EXISTS(SELECT 1 FROM verified_email WHERE owner=users.id) AS verified FROM users WHERE instr(email,?)>0 ORDER BY email LIMIT 200").all(q.toLowerCase());
   });
 
   app.post("/invite", async (req) => {
@@ -160,6 +160,7 @@ export function identity(app, adminKey) {
       db.prepare("UPDATE users SET role=?,status=? WHERE id=?").run(role ?? user.role, status ?? user.status, id);
       db.prepare("DELETE FROM sessions WHERE owner=?").run(id);
       db.prepare("DELETE FROM tickets WHERE owner=?").run(id);
+      db.prepare("DELETE FROM mail_codes WHERE owner=?").run(id);
       return { updated: true };
     });
   });
@@ -184,6 +185,8 @@ export function identity(app, adminKey) {
       check(ticket, 401, "Invalid or expired ticket");
       db.prepare("UPDATE users SET password=?,status='active' WHERE id=? AND status=?").run(password, ticket.owner, ticket.kind === "invite" ? "invited" : "active");
       db.prepare("DELETE FROM sessions WHERE owner=?").run(ticket.owner);
+      db.prepare("DELETE FROM mail_codes WHERE owner=?").run(ticket.owner);
+      db.prepare("DELETE FROM identities WHERE owner=?").run(ticket.owner);
       return { updated: true };
     });
   });

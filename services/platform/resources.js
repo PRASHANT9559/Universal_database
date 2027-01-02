@@ -123,6 +123,17 @@ function rows(db, table, req) {
   return row;
 }
 
+export function tableRequest(req) {
+  const table = published(req.scope.db, req.params.table);
+  const result = rows(req.scope.db, table, req);
+  for (const row of Array.isArray(result) ? result : [result]) {
+    for (const col of table.columns) {
+      if (col.type === "boolean" && row[col.name] !== null) row[col.name] = Boolean(row[col.name]);
+    }
+  }
+  return result;
+}
+
 export function resources(app, adminKey, driverEnabled) {
   const enableData = () => check(driverEnabled("sqlite"), 403, "Enable sqlite in server driver settings");
   app.post("/publish", async (req) => {
@@ -158,14 +169,7 @@ export function resources(app, adminKey, driverEnabled) {
   async function data(req) {
     await authenticate(req, adminKey, req.method !== "GET");
     enableData();
-    const table = published(req.scope.db, req.params.table);
-    const result = rows(req.scope.db, table, req);
-    for (const row of Array.isArray(result) ? result : [result]) {
-      for (const col of table.columns) {
-        if (col.type === "boolean" && row[col.name] !== null) row[col.name] = Boolean(row[col.name]);
-      }
-    }
-    return result;
+    return tableRequest(req);
   }
   app.route({ method: ["GET", "POST"], url: "/data/:table", handler: data });
   app.route({ method: ["GET", "PATCH", "DELETE"], url: "/data/:table/:id", handler: data });

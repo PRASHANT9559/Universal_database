@@ -1,0 +1,6 @@
+name: universal_db
+description: Native Dart and Flutter client for Universal Database
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ">=3.3.0 <4.0.0"

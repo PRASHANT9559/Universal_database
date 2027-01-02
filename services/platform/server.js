@@ -1,3 +1,7 @@
+import { graph } from "./graph.js";
+import { functions } from "./functions.js";
+import { hooks, hookWorker } from "./hooks.js";
+import { social, emailCodes, deliverEmail } from "./providers.js";
 import Fastify from "fastify";
 import rateLimit from "@fastify/rate-limit";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -12,10 +16,14 @@ const catalog = readFileSync(new URL("../../apps/desktop/src/types/generated/dat
 const drivers = [...catalog.matchAll(/^\s*"([a-z0-9_-]+)",/gm)].map((match) => match[1]);
 if (!drivers.includes("sqlite")) throw Error("Cannot load driver catalog");
 
-export async function platform({ root, policyDir = join(root, "policy"), requestsPerMinute = 120 }) {
+export async function platform({ root, policyDir = join(root, "policy"), requestsPerMinute = 120, integrations, send = fetch, mail = deliverEmail, now = Date.now, dispatch = true }) {
   const app = Fastify({ logger: false, bodyLimit: 256 * 1024, requestTimeout: 30000, exposeHeadRoutes: false });
   const adminKey = localSecret(root, "admin-key");
   const workspaces = workspaceStore(root);
+  const path = join(root, "integrations.json");
+  const config = integrations ?? (existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {});
+  const settings = (scope) => config[scope.id] ?? {};
+  if (dispatch) hookWorker(app, workspaces, config, send);
   mkdirSync(policyDir, { recursive: true });
   const file = join(policyDir, "enabled");
   function setPolicy(allowed) {
@@ -52,6 +60,7 @@ export async function platform({ root, policyDir = join(root, "policy"), request
   app.addHook("onClose", async () => workspaces.close());
   for (const [path, asset, type] of [
     ["/", "index.html", "text/html"],
+    ["/oauth.js", "oauth.js", "text/javascript"],
     ["/admin.js", "admin.js", "text/javascript"],
     ["/style.css", "style.css", "text/css"],
   ]) {
@@ -73,6 +82,10 @@ export async function platform({ root, policyDir = join(root, "policy"), request
     setPolicy([...next]);
     return { enabled: [...next] };
   });
+  app.get("/projects", async (req) => {
+    operator(req);
+    return workspaces.list();
+  });
   app.put("/projects/:project/:environment", async (req) => {
     operator(req);
     return { id: workspaces.open(req.params.project, req.params.environment, true).id };
@@ -85,6 +98,11 @@ export async function platform({ root, policyDir = join(root, "policy"), request
       identity(scoped, adminKey);
       resources(scoped, adminKey, (type) => policy().includes(type));
       storage(scoped, adminKey);
+      graph(scoped, adminKey, (type) => policy().includes(type));
+      functions(scoped, adminKey, (scope) => settings(scope).functions ?? {});
+      hooks(scoped, adminKey, (scope) => settings(scope).hooks ?? {});
+      social(scoped, adminKey, settings, send);
+      emailCodes(scoped, settings, mail, now);
     },
     { prefix: "/v1/:project/:environment" },
   );

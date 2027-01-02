@@ -61,8 +61,20 @@ function row(container, ...items) {
   block.append(...items);
   el(container).append(block);
 }
-function clear() {
+function resetView() {
+  for (const form of document.querySelectorAll("#workspace form")) form.reset();
+  for (const id of ["result", "status", "history", "scope"]) el(id).replaceChildren();
+  el("filter").value = "";
   for (const id of ["people", "issued", "published", "switches", "storage"]) el(id).replaceChildren();
+  hideSecret();
+  catalog = [];
+  enabled = [];
+}
+function clear() {
+  resetView();
+  el("projectBar").hidden = true;
+  el("projects").replaceChildren();
+
   el("workspace").hidden = true;
   catalog = [];
   enabled = [];
@@ -87,6 +99,14 @@ el("open").onsubmit = action(async (event) => {
   try {
     if (event.submitter === el("create")) await api("/projects/" + scope, "PUT");
     await view("users");
+    try {
+      const scopes = await api("/projects");
+      for (const id of scopes) el("projects").add(new Option(id, id));
+      el("projects").value = scope;
+      el("projectBar").hidden = false;
+    } catch {
+      /* Project administrators only see the scope they opened. */
+    }
     el("scope").textContent = scope;
     el("workspace").hidden = false;
   } catch (err) {
@@ -129,7 +149,7 @@ async function users() {
         }),
       );
     }
-    row("people", node("strong", user.email), user.status, ...controls);
+    row("people", node("strong", user.email), user.verified ? "Verified" : "Unverified", user.status, ...controls);
   }
 }
 el("search").onsubmit = action(users);
@@ -234,3 +254,71 @@ async function view(id) {
   }
 }
 for (const tab of document.querySelectorAll("[data-view]")) tab.onclick = action(() => view(tab.dataset.view));
+
+el("projects").onchange = (event) => {
+  if (busy) {
+    el("projects").value = scope;
+    return;
+  }
+  return action(async () => {
+    const next = value("projects");
+    resetView();
+    el("workspace").hidden = true;
+    scope = next;
+    [el("project").value, el("env").value] = scope.split("/");
+    try {
+      await view("users");
+      el("scope").textContent = scope;
+      el("workspace").hidden = false;
+    } catch (error) {
+      clear();
+      throw error;
+    }
+  })(event);
+};
+
+el("request").onsubmit = action(async () => {
+  el("result").textContent = "";
+  el("status").textContent = "";
+  const method = value("method");
+  const path = value("endpoint");
+  if (!/^\/[a-zA-Z0-9_-][a-zA-Z0-9_./-]*(\?[^#]*)?$/.test(path) || path.includes("..") || path.startsWith("/events/")) throw Error("Enter a project path such as /tables");
+  const parseJson = (text) => {
+    try {
+      return JSON.parse(text);
+    } catch {
+      throw Error("Check the JSON syntax in the request");
+    }
+  };
+  const extra = parseJson(value("headers") || "{}");
+  const headers = new Headers();
+  for (const [key, val] of Object.entries(extra)) {
+    if (!/^(accept|content-type|x-[a-z0-9-]+)$/i.test(key) || typeof val !== "string") throw Error("Use Accept, Content-Type or X- headers");
+    headers.set(key, val);
+  }
+  headers.set("Authorization", "Bearer " + (value("bearer") || credential));
+  let body;
+  if (method !== "GET" && value("payload")) {
+    body = JSON.stringify(parseJson(value("payload")));
+    if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  }
+  if (method !== "GET" && !confirm(method + " in " + scope + "?")) return;
+  const started = performance.now();
+  try {
+    const response = await fetch("/v1/" + scope + path, { method, body, headers, redirect: "error", signal: AbortSignal.timeout(15000) });
+    const text = await response.text();
+    const line = method + " · HTTP " + response.status + " · " + Math.round(performance.now() - started) + " ms";
+    el("status").textContent = line;
+    el("history").prepend(node("li", line));
+    if (el("history").children.length > 10) el("history").lastChild.remove();
+    try {
+      el("result").textContent = JSON.stringify(JSON.parse(text), null, 2);
+    } catch {
+      el("result").textContent = text.slice(0, 65536);
+    }
+  } finally {
+    el("bearer").value = "";
+    el("headers").value = "";
+    el("payload").value = "";
+  }
+});

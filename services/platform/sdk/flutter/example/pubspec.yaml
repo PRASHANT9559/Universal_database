@@ -1,0 +1,10 @@
+name: universal_example
+publish_to: none
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^10.0.0
+  universal_db:
+    path: ..

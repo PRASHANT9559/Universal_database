@@ -125,3 +125,36 @@ code {
 #secret {
   border-color: #d79f39;
 }
+#projectBar {
+  margin-top: 14px;
+  max-width: 25rem;
+}
+#request {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+#request label {
+  min-width: 0;
+}
+textarea,
+pre {
+  font: 13px/1.6 monospace;
+  border: 1px solid #b9cdce;
+  border-radius: 8px;
+  padding: 12px;
+}
+pre {
+  background: #122b36;
+  color: #d5f7f3;
+  max-height: 24rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre:empty {
+  display: none;
+}
+textarea {
+  resize: vertical;
+  min-width: 0;
+}

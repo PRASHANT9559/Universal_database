@@ -1,6 +1,10 @@
 # Universal Database application platform
 
-The Phase 1 service adds an operator console, application identities and a SQLite data API alongside DBX. Run it on a trusted server. It is a separate Node.js 24 service with its own data volume, port and credentials. No application account can log in to DBX using its platform token.
+The platform service adds an operator console, application identities and a SQLite data API alongside DBX. Run it on a trusted server. It is a separate Node.js 24 service with its own data volume, port and credentials. No application account can log in to DBX using its platform token.
+
+## Developer tools
+
+See the [Phase 2 guide](DEVELOPER.md) for GraphQL, functions, webhooks, Google and GitHub sign-in, email verification, recovery codes, API testing, project switching and SDKs.
 
 ## Start locally
 
@@ -65,7 +69,7 @@ Paths in the table are relative to `/v1/{project}/{environment}`.
 
 | Method and path | Input and behavior |
 | --- | --- |
-| POST /signup | `email,password` creates a pending reader. Verify the person's identity independently before approving. Email delivery is outside this release. |
+| POST /signup | `email,password` creates a pending reader. Verify the person's identity independently before approving. SMTP verification is optional. |
 | POST /redeem | `ticket,password` accepts an invitation or resets a password. Password length is 12–256 characters. The initial invitation lasts 24 hours. Renewed invitations and resets last 15 minutes. |
 | POST /login | `email,password` returns a 15-minute access JWT and a rotating refresh token. |
 | POST /refresh | `refresh` replaces both tokens. Session lifetime is seven days from login. |
@@ -91,6 +95,6 @@ Operator-only absolute routes are `PUT /projects/{project}/{environment}`, `GET 
 - This is a single-instance SQLite implementation. Tables are project-wide. Reader access covers **every published row** in that environment. There are no per-row policies. Use isolated environments for distinct trust boundaries.
 - REST publication accepts new tables with one non-null integer primary key, up to 30 tables and 60 fields per table. Use ASCII identifiers. Dates are text, decimal values use SQLite REAL, integers must be JavaScript-safe. Avoid floating point for exact monetary amounts.
 - Realtime tracks the published tables via SQLite triggers. It does not subscribe to arbitrary DBX connections. Up to 128 open streams share the process. Monitor event history and storage growth. There is no automatic event pruning.
-- The default request limit is 120 per minute per client IP. Authentication routes allow 15 per minute per route. Clients behind the same tunnel or proxy may share limits.
+- The default request limit is 120 per minute per client IP. Password login allows 15 requests per minute. OAuth and OTP routes allow 10 per minute each. Clients behind the same tunnel or proxy may share limits.
 - Back up the platform data volume, including signing keys, operator key and SQLite files, plus the separate policy volume. Stop writes and use a consistent snapshot. Restore-test before relying on backups. To rotate the operator credential, stop the service, protect the old key, replace the file with a fresh random 32-byte base64url secret readable only by its owner and restart.
 - The isolated API tests use disposable workspaces. For browser testing install Python Playwright, set `CHROMIUM` to a Chromium executable and run `python3 test/console.py` with port 4226 free.

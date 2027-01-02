@@ -9,7 +9,11 @@
   "dependencies": {
     "@fastify/rate-limit": "^10.3.0",
     "fastify": "^5.12.10",
-    "jose": "^6.3.1"
+    "graphql": "^16.16.0",
+    "jose": "^6.3.1",
+    "nodemailer": "^11.4.1",
+    "oauth4webapi": "^3.8.9",
+    "quickjs-emscripten": "^0.32.0"
   },
   "engines": {
     "node": ">=24.14"
