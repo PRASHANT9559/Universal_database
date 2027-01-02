@@ -27,18 +27,22 @@ Tick ka scope local SQLite platform aur neeche diye tests hain. Live VPS aur poo
 
 ## Phase 2 — Developer Platform
 
+[Setup aur examples](../../services/platform/DEVELOPER.md) · [API tests](../../services/platform/test/developer.test.js) · [SDK tests](../../services/platform/test/sdk.test.js) · [Console test](../../services/platform/test/console.py)
+
+Sabhi 10 groups ka code add hua hai. Local verification mein Phase 1 aur 2 ke 20 tests aur Chromium smoke test pass hue. F-024, F-026 aur F-027 ke device ya provider checks pending hain. F-021 ke liye simulated receiver use hua.
+
 **Goal** — Developers dashboard, APIs aur SDKs se app bana aur test kar saken.
 
-- [ ] **F-019 · GraphQL API** — Selected schema par queries aur mutations ko REST ke same permission rules ke saath verify karo.
-- [ ] **F-020 · Serverless Functions** — Function deploy, invoke aur rollback karo. Timeout, secrets aur logs ka behavior test karo.
-- [ ] **F-021 · Database Webhooks** — Selected events ki signed delivery, retry aur failed delivery history verify karo.
-- [ ] **F-022 · JavaScript SDK** — F-005 aur F-009 ke API contract ke saath JavaScript sample app mein login, query aur error handling test karo.
-- [ ] **F-023 · Python SDK** — Python example mein authentication, data read/write aur permission errors verify karo.
+- [x] **F-019 · GraphQL API** — Selected schema par queries aur mutations ko REST ke same permission rules ke saath verify karo.
+- [x] **F-020 · Serverless Functions** — Function deploy, invoke aur rollback karo. Timeout, secrets aur logs ka behavior test karo.
+- [x] **F-021 · Database Webhooks** — Selected events ki signed delivery, retry aur failed delivery history verify karo.
+- [x] **F-022 · JavaScript SDK** — F-005 aur F-009 ke API contract ke saath JavaScript sample app mein login, query aur error handling test karo.
+- [x] **F-023 · Python SDK** — Python example mein authentication, data read/write aur permission errors verify karo.
 - [ ] **F-024 · Flutter SDK** — Flutter sample app mein login, session restore aur data access test karo.
-- [ ] **F-025 · API Testing Dashboard** — Method, headers aur body set karke request bhejo. Status, response aur duration dikhao. Saved history se secrets hatao.
+- [x] **F-025 · API Testing Dashboard** — Method, headers aur body set karke request bhejo. Status, response aur duration dikhao. Saved history se secrets hatao.
 - [ ] **F-026 · OAuth Login Providers** — Google aur GitHub login ke success, cancellation aur account linking flows verify karo.
 - [ ] **F-027 · Email & OTP Services** — Verification aur recovery codes ke expiry, retry limits aur single use ko test karo.
-- [ ] **F-028 · Multi-Project Dashboard** — User authorized projects ke beech switch kar sake. Pichhle project ka data ya credentials doosre mein na dikhen.
+- [x] **F-028 · Multi-Project Dashboard** — User authorized projects ke beech switch kar sake. Pichhle project ka data ya credentials doosre mein na dikhen.
 
 ## Phase 3 — Enterprise Platform
 
@@ -87,3 +91,13 @@ Har update mein feature ID same rakho. Ek hi ID par multiple updates ho sakte ha
 | 2027-01-02 | F-016 | Verified | [Scoped keys](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | Reader/writer, rotate, revoke aur secret visibility tests | Production key lifecycle monitoring |
 | 2027-01-02 | F-017 | Verified | [Project aur environment provisioning](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | Alag SQLite files, data, signing keys, users aur cross-scope denial | External DBX connection profiles F-003 mein alag hain |
 | 2027-01-02 | F-018 | Partial | [Operator dashboard, shared allowlist aur Rust connection checks](https://github.com/PRASHANT9559/Universal_database/commit/617dd2641d1a64f3d26b0f2bfb3c4cb62fe72350) | Default OFF, non-operator deny, policy restart, Rust standalone aur Docker volume pass | Poore dbx-web build mein live drivers, active jobs aur background paths verify karne hain |
+| 2027-01-02 | F-019 | Verified | [GraphQL API](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | SQLite query, mutation, REST readback, permission denial aur OFF switch | Published tables tak limited |
+| 2027-01-02 | F-020 | Verified | [Versioned JS functions](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | QuickJS deploy, invoke, rollback, timeout, binding aur safe logs | Hostile multi-tenant security audit baaki hai |
+| 2027-01-02 | F-021 | Verified | [Signed database webhooks](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | Local receiver fixture par signature, retry, failure history aur restart recovery | Live HTTPS receiver test baaki hai |
+| 2027-01-02 | F-022 | Verified | [JavaScript SDK](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | Real local login, refresh, OpenAPI, query, CRUD, GraphQL aur reader denial | Local module, registry release nahi hui |
+| 2027-01-02 | F-023 | Verified | [Python SDK](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | Local HTTP par login, list, insert, read, delete aur reader denial | Standalone Python module |
+| 2027-01-02 | F-024 | Partial | [Flutter SDK aur sample](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | Dart 3.14.5 client ne login, restore, token rotation aur CRUD pass kiya | Flutter toolchain aur device par UI aur secure storage test baaki hain |
+| 2027-01-02 | F-025 | Verified | [API tester](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | Chromium mein GET, POST, headers, body, status, timing aur history check | JSON requests tak limited |
+| 2027-01-02 | F-026 | Partial | [Google aur GitHub sign-in](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | Simulated token aur user profile responses ke saath PKCE, cancel, cookie binding, linking aur login pass | Real provider credentials aur callback round trip baaki hain |
+| 2027-01-02 | F-027 | Partial | [Email verification aur recovery](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | Local mail fixture par cooldown, attempts, expiry, single use aur old session denial | Live SMTP delivery baaki hai |
+| 2027-01-02 | F-028 | Verified | [Project switcher](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | Operator selection, admin listing denial, project change par old data, request aur token removal Chromium mein verify hua | Project admin ko alag environment ke liye uska credential dena hoga |
