@@ -44,3 +44,17 @@ Welcome Screen se **Project Studio** kholkar offline draft par kaam kar sakte ha
 [Purane audit](audit/10_MASTER_FEATURE_MATRIX.md) mein 93 alag source entries hain. Inmein build tools aur license bhi shamil hain, isliye existing product features ka exact total abhi confirm nahi hai.
 
 [Feature register](features/FEATURE_MATRIX.md) ke mutabik standalone SQLite checks aur OpenAPI structure checks hue hain. **5 mein se 0 feature groups ki poori app mein testing complete hui hai.** Vue build aur live PostgreSQL/MySQL testing baaki hai.
+
+## Welcome Screen par mode selection
+
+Upar ki ginti F-001 se F-008 tak ki hai. Mode selector ek alag UI update hai. Intro aur workspace dono layouts mein teen options hain.
+
+- **Beginner** se Project Studio khulta hai aur AI simple steps ko priority deta hai.
+- **Developer** mein Project Studio aur SQL query shortcut milte hain. Query available na ho to connection banane ka option hai.
+- **Enterprise** mein backup settings aur new connection shortcuts hain. AI ke liye monitoring, risk aur recovery ki guidance hai.
+
+Mode select karne par shortcuts dikhte hain. AI button panel kholta hai. Agli request ke system prompt mein selected mode ki guidance judti hai. Selection local storage mein save hota hai. Permissions aur approval rules same rehte hain. Dedicated monitoring dashboard aur poora AI wizard is update ka hissa nahi hain.
+
+[Welcome UI](../apps/desktop/src/components/layout/WorkModePicker.vue) · [Mode preference](../apps/desktop/src/lib/workMode.ts) · [Agent request](../apps/desktop/src/lib/ai/ai.ts)
+
+Vue SFC compilation, TypeScript syntax aur standalone mode checks pass hue. Dono layouts mein shortcuts, restart ke baad selection aur live AI replies ka app-level test pending hai.
