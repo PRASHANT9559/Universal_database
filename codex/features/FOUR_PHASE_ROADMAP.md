@@ -46,18 +46,22 @@ Sabhi 10 groups ka code add hua hai. Local verification mein Phase 1 aur 2 ke 20
 
 ## Phase 3 — Enterprise Platform
 
+[Setup aur API guide](../../services/platform/ENTERPRISE.md) · [Implementation](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) · [Tests](../../services/platform/test/enterprise.test.js)
+
+Local SQLite par 5 groups verify hue. Baaki 5 ke liye neeche pending checks dekho. Phase 1–3 ke 26/26 tests aur Chromium dashboard checks pass hue.
+
 **Goal** — Teams access, uptime, recovery aur server resources ko monitor aur control kar saken.
 
-- [ ] **F-029 · Advanced Audit Logs** — Kisne, kab, kis project par kya action kiya aur kya result mila, ye search aur export kar sako.
-- [ ] **F-030 · Team & Organization Management** — Organization, team invites aur project membership manage karo. Member remove hone par access revoke ho.
-- [ ] **F-031 · Multi-Factor Authentication** — Enrollment, second factor verification aur recovery flow test karo.
+- [x] **F-029 · Advanced Audit Logs** — Kisne, kab, kis project par kya action kiya aur kya result mila, ye search aur export kar sako.
+- [x] **F-030 · Team & Organization Management** — Organization, team invites aur project membership manage karo. Member remove hone par access revoke ho.
+- [x] **F-031 · Multi-Factor Authentication** — Enrollment, second factor verification aur recovery flow test karo.
 - [ ] **F-032 · Point-in-Time Recovery** — Supported engines par isolated database ko selected time tak restore karke records verify karo.
 - [ ] **F-033 · Database Replication Management** — Supported engines par replica health, lag aur replication errors dikhao.
 - [ ] **F-034 · High Availability** — Controlled outage mein failover aur client reconnection test karo. Downtime aur data loss record karo.
 - [ ] **F-035 · Server Resource Monitoring** — VPS par CPU, RAM, disk, active connections aur available per-driver metrics dikhao.
 - [ ] **F-036 · Automatic Driver Memory Release** — F-018 aur F-035 ke saath idle pools aur supported driver processes release karo. Active jobs protect karke pehle aur baad ki RAM measure karo.
-- [ ] **F-037 · Disaster Recovery Manager** — Backup se clean environment mein restore drill chalao. Recovery time, data loss aur failed steps record karo.
-- [ ] **F-038 · Security Policy Manager** — Project aur organization ki access policies preview, apply aur audit karo. Conflicting rules ka result verify karo.
+- [x] **F-037 · Disaster Recovery Manager** — Backup se clean environment mein restore drill chalao. Recovery time, data loss aur failed steps record karo.
+- [x] **F-038 · Security Policy Manager** — Project aur organization ki access policies preview, apply aur audit karo. Conflicting rules ka result verify karo.
 
 ## Phase 4 — Unique Features
 
@@ -101,3 +105,13 @@ Har update mein feature ID same rakho. Ek hi ID par multiple updates ho sakte ha
 | 2027-01-02 | F-026 | Partial | [Google aur GitHub sign-in](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | Simulated token aur user profile responses ke saath PKCE, cancel, cookie binding, linking aur login pass | Real provider credentials aur callback round trip baaki hain |
 | 2027-01-02 | F-027 | Partial | [Email verification aur recovery](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | Local mail fixture par cooldown, attempts, expiry, single use aur old session denial | Live SMTP delivery baaki hai |
 | 2027-01-02 | F-028 | Verified | [Project switcher](https://github.com/PRASHANT9559/Universal_database/commit/3cd7645d64c7ac795b34abe3b8f3775e2b0036a7) | Operator selection, admin listing denial, project change par old data, request aur token removal Chromium mein verify hua | Project admin ko alag environment ke liye uska credential dena hoga |
+| 2027-01-02 | F-029 | Verified | [Audit search aur export](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | Actor, target aur JSON download pass | Production retention configure karna hai |
+| 2027-01-02 | F-030 | Verified | [Team access](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | Invite aur removal par session aur refresh revoke hue | Membership har environment ki alag hai |
+| 2027-01-02 | F-031 | Verified | [MFA](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | TOTP enrollment, replay denial aur recovery pass | MFA app user API tak hai |
+| 2027-01-02 | F-032 | Partial | [Time-based restore](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | Purane snapshot par 1 row aur live par 2 rows verify hui | Snapshots ke beech continuous replay baaki hai |
+| 2027-01-02 | F-033 | Partial | [Replica status](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | Local copy par lag aur corrupt file detect hue | Automatic cross-host replication baaki hai |
+| 2027-01-02 | F-034 | Partial | [Read failover drill](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | Isolated reader disconnect aur retry ka time record hua | Live multi-node outage aur write failover baaki hain |
+| 2027-01-02 | F-035 | Partial | [Resource monitoring](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | Local CPU, RAM, disk aur SQLite handles check hue | VPS aur Rust drivers ke metrics baaki hain |
+| 2027-01-02 | F-036 | Partial | [Idle cleanup](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | Active request safe rahi aur idle handle release hua. RSS record hua | Rust pools aur external processes verify karne hain |
+| 2027-01-02 | F-037 | Verified | [Recovery drill](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | Alag SQLite file mein restore, event gap, duration aur failed step verify hue | Poore VPS ka restore test alag se karna hai |
+| 2027-01-02 | F-038 | Verified | [Policy manager](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | Preview, deny priority, restart aur unassigned project isolation pass | Abhi signup aur API key rules hain |

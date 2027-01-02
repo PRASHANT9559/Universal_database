@@ -23,6 +23,10 @@ For VPS installations, set `DBX_PASSWORD` before starting the menu. The server l
 
 Add the optional [application platform](services/platform/README.md) with `node scripts/install-mode.mjs web --platform` or `node scripts/install-mode.mjs backend-only --platform` after setting `DBX_PASSWORD`. The separate operator console on port 4226 manages projects, application users, access keys, buckets and server driver switches. Publish a Project Studio SQLite JSON export to create empty tables, REST endpoints and realtime change streams.
 
+## Enterprise operations
+
+The [enterprise guide](services/platform/ENTERPRISE.md) covers team access, audit exports, authenticator enrollment, security policies, resource monitoring and local SQLite recovery drills. Use the Enterprise tab in the operator console for administration.
+
 ## Developer tools
 
 The [developer guide](services/platform/DEVELOPER.md) covers GraphQL, versioned JavaScript functions, signed webhooks, API testing and project switching. JavaScript, Python and native Dart/Flutter clients include sample code. Google and GitHub sign-in, email verification and password recovery require provider configuration.
