@@ -1,3 +1,4 @@
+import { setDatabaseEnabled } from "@/lib/connection/databaseActivation";
 import { ref } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConnectionConfig, TreeNode } from "@/types/database";
@@ -93,6 +94,7 @@ function createHarness(initialConfig: ConnectionConfig) {
 }
 
 beforeEach(() => {
+  setDatabaseEnabled("oracle", true);
   vi.clearAllMocks();
   backend.changeExpiredPassword.mockResolvedValue(undefined);
   backend.hasSessionCredential.mockResolvedValue(false);

@@ -52,6 +52,7 @@ describe("connectionStore: passive reconnect backoff", () => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
     installLocalStorage();
+    localStorage.setItem("dbx.enabledDatabaseTypes.v1", JSON.stringify(["postgres", "mysql", "sqlserver"]));
     setActivePinia(createPinia());
   });
 

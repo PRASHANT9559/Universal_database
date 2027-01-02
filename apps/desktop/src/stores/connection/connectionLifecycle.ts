@@ -1,3 +1,4 @@
+import { requireDatabaseEnabled } from "@/lib/connection/databaseActivation";
 import { reconnectFailureKind } from "@/lib/connection/connectionHealth";
 import { createPoolWarmup } from "./poolWarmup";
 import { type createConnectionStatus, CONNECTION_ATTEMPT_CANCELLED_MESSAGE, SUPERSEDED_CONNECTION_ATTEMPT_MESSAGE, connectionErrorMessage, isSupersededConnectionAttempt, isCancelledConnectionAttempt } from "./connectionStatus";
@@ -674,6 +675,7 @@ export function createConnectionLifecycle({
   }
 
   async function connect(config: ConnectionConfig) {
+    requireDatabaseEnabled(config.db_type);
     config = normalizeConnection(config);
     const passwordChangeState = passwordChangeReconnectRequired.get(config.id);
     if (passwordChangeState === "retiring") throw new Error(i18n.global.t("userAdmin.passwordChangedCleanupFailed"));
@@ -1182,6 +1184,7 @@ export function createConnectionLifecycle({
       recordConnectionError(connectionId, error);
       throw error;
     }
+    requireDatabaseEnabled(config.db_type);
     let expectedConfigFingerprint = connectionConfigFingerprint(config);
     if (getBlockingDisconnectInFlight(connectionId)) await waitForBlockingDisconnectInFlight(connectionId);
     if (passwordChangeReconnectRequired.has(connectionId)) throw new Error(i18n.global.t("userAdmin.passwordChangedReconnect"));

@@ -71,3 +71,11 @@ Vue SFC compilation, TypeScript syntax aur standalone mode checks pass hue. Dono
 Ye installation choices hain. Beginner, Developer aur Enterprise UI ki alag preferences hain. VPS ki RAM savings abhi measure nahi hui hain.
 
 Installation checks mein pnpm 10.34.7 ke saath frontend production build, installer tests, dono Compose configurations aur BuildKit checks pass hue. Built UI ko local mock API se check kiya. Native desktop bundle, full Docker image build aur live VPS login abhi verify nahi hue.
+
+## Dashboard par database switches
+
+Welcome ke intro aur workspace layouts mein [Database switches](../apps/desktop/src/components/layout/DatabaseSwitches.vue) milte hain. Pehli baar sab connection types OFF hain. Search karke ON karo, phir saved connection kholo ya naya banao. [Local preference](../apps/desktop/src/lib/connection/databaseActivation.ts) mein sirf enabled type IDs save hoti hain.
+
+OFF par app ke connect, reconnect aur connection test requests rukte hain. Active ya connecting sessions ko pehle disconnect karo. Saved config aur database data preserve hote hain. Ye client preference hai. Doosre clients, direct API, background jobs aur server processes par global control nahi hai. RAM savings measure nahi hui hain.
+
+89 types ke liye production frontend build aur dashboard, reconnect aur password reset ke 22 tests pass hue. Live database test pending hai.

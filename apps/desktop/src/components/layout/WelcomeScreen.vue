@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import DatabaseSwitches from "./DatabaseSwitches.vue";
 import WorkModePicker from "./WorkModePicker.vue";
 import ProjectStudioDialog from "@/components/projectStudio/ProjectStudioDialog.vue";
 import { useI18n } from "vue-i18n";
@@ -74,6 +75,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
   <div data-welcome-screen class="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-background">
     <div v-if="welcomePageMode !== 'workspace'" class="welcome-intro-shell flex min-h-full w-full min-w-0 flex-col @container">
       <div class="welcome-intro mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col justify-center px-4 py-8 @3xs:px-6 @2xl:px-8 @2xl:py-10">
+        <DatabaseSwitches class="mb-5" />
         <WorkModePicker class="mb-5" :can-new-query="canNewQuery" @studio="projectStudioOpen = true" @query="emit('new-query')" @connect="emit('new-connection')" @backups="emit('open-backups')" @ai="emit('open-ai')" />
         <div class="welcome-intro-hero relative overflow-hidden rounded-2xl border px-4 py-7 @3xs:px-5 @2xl:px-10 @2xl:py-12 @4xl:py-14">
           <div class="welcome-intro-glow pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-primary/15 blur-3xl" />
@@ -154,6 +156,7 @@ function welcomeConnectionSubtitle(connection: ConnectionConfig): string {
     </div>
 
     <div v-else class="welcome-content mx-auto flex min-h-full w-full min-w-0 max-w-5xl flex-col justify-center gap-6 px-8 py-10">
+      <DatabaseSwitches />
       <WorkModePicker :can-new-query="canNewQuery" @studio="projectStudioOpen = true" @query="emit('new-query')" @connect="emit('new-connection')" @backups="emit('open-backups')" @ai="emit('open-ai')" />
       <div class="welcome-stats-grid grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
         <div class="min-w-0 overflow-hidden rounded-lg border bg-muted/20 px-4 py-3">

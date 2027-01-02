@@ -1,3 +1,4 @@
+import { requireDatabaseEnabled } from "@/lib/connection/databaseActivation";
 import { isTauriRuntime } from "@/lib/backend/tauriRuntime";
 import type * as TauriModule from "@/lib/backend/tauri";
 import { appendDebugLog } from "@/lib/backend/debugLog";
@@ -27,6 +28,11 @@ function forward<K extends keyof Backend>(name: K, logErrorDetails = true): Back
   // purpose, so both transports are kept signature-compatible by construction.
   // TypeScript cannot express that cross-module equivalence, hence the cast.
   return (async (...args: unknown[]) => {
+    if (name === "connectDb" || name === "connectDbWithInfo" || name === "testConnection" ||
+        name === "testConnectionWithInfo" || name === "testSshTunnel" || name === "changeExpiredPassword" ||
+        name === "invokePluginConnectionAction") {
+      requireDatabaseEnabled((args[0] as import("@/types/database").ConnectionConfig).db_type);
+    }
     const startedAt = performance.now();
     const operation = String(name);
     appendDebugLog("debug", "[DBX][api:start]", operation);
