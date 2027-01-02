@@ -63,6 +63,7 @@ export function publish(db, table) {
 }
 
 export function published(db, name) {
+  identifier(name);
   const record = db.prepare("SELECT definition FROM published WHERE name=?").get(name);
   check(record, 404, "Table not published");
   return JSON.parse(record.definition);

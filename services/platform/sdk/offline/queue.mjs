@@ -29,7 +29,9 @@ export function offlineQueue(base, owner, store = localStorage, send = fetch) {
     flush,
     edit(table, id, base, changes) {
       const op = crypto.randomUUID();
-      const item = { owner, table, id, op, time: Date.now(), base: Object.fromEntries(Object.keys(changes).map((k) => [k, base[k]])), changes };
+      // Storage enumeration order is unspecified. Keep timestamps monotonic even after reload.
+      const time = Math.max(Date.now(), (pending().at(-1)?.time ?? -1) + 1);
+      const item = { owner, table, id, op, time, base: Object.fromEntries(Object.keys(changes).map((k) => [k, base[k]])), changes };
       store.setItem(prefix + op, JSON.stringify(item));
       return op;
     },

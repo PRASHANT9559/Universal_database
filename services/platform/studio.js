@@ -102,6 +102,12 @@ function compare(db, table, field, value) {
   }
 }
 export function studio(app, key, enabled, settings, send, limits) {
+  function provider(req) {
+    if (!req.body?.ai) return null;
+    const config = settings(req.scope).ai;
+    check(config, 503, "Configure AI or turn off AI mode");
+    return config;
+  }
   const gate = (req) => {
     check(equal(req.headers.authorization, "Bearer " + key), 403, "Operator required");
     check(enabled(), 403, "Enable SQLite first");
@@ -187,7 +193,7 @@ export function studio(app, key, enabled, settings, send, limits) {
     return {
       facts,
       advice:
-        (await assistant(req.body?.ai && settings(req.scope).ai, send, "Explain these SQLite health metrics and propose safe manual fixes. Plain text only.", facts)) ??
+        (await assistant(provider(req), send, "Explain these SQLite health metrics and propose safe manual fixes. Plain text only.", facts)) ??
         [facts.statistics ? "Statistics available" : "Run ANALYZE to collect planner statistics", facts.failedHooks ? "Review failed webhook destinations" : "No failed deliveries"].join(". "),
     };
   });
@@ -195,14 +201,22 @@ export function studio(app, key, enabled, settings, send, limits) {
     gate(req);
     const db = req.scope.db,
       { table, field, value } = req.body ?? {};
-    const result = compare(db, published(db, table), field, value);
+    const definition = published(db, table);
+    const column = definition.columns.find((c) => c.name === field);
+    check(column && typeof value === "string");
+    const indexed = column.primaryKey || db.prepare("SELECT 1 FROM pragma_index_list(?) AS idx JOIN pragma_index_info(idx.name) AS col WHERE idx.partial=0 AND col.seqno=0 AND col.name=?").get("data_" + table, field);
+    if (indexed) {
+      check(!req.body.apply, 409, "This column already has an index");
+      return { alreadyIndexed: true, advice: "This lookup already has an index. No additional index is needed." };
+    }
+    const result = compare(db, definition, field, value);
     if (req.body.apply) {
       approve(req);
       check(result.match, 409, "Result mismatch");
       db.exec(result.ddl);
       return { indexed: true };
     }
-    const advice = await assistant(req.body.ai && settings(req.scope).ai, send, "Explain these SQLite query plans. Discuss index cost and read benefit. Plain text only.", result);
+    const advice = await assistant(provider(req), send, "Explain these SQLite query plans. Discuss index cost and read benefit. Plain text only.", result);
     return { ...result, advice: advice ?? "Compare SCAN and SEARCH. An index costs disk space and slows writes." };
   });
   automation(app, key, gate, enabled, limits);
