@@ -74,7 +74,14 @@ export function hookWorker(app, workspaces, config, send) {
     for (const id of Object.keys(config)) {
       if (!config[id]?.hooks || !workspaces.list().includes(id)) continue;
       try {
-        await deliver(workspaces.open(...id.split("/")), config[id].hooks, send);
+        const scope = workspaces.open(...id.split("/"));
+        scope.active++;
+        try {
+          await deliver(scope, config[id].hooks, send);
+        } finally {
+          scope.active--;
+          scope.touched = Date.now();
+        }
       } catch {
         console.warn("Webhook dispatch failed for", id);
       }

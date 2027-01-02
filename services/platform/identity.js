@@ -1,3 +1,4 @@
+import { secondFactor } from "./mfa.js";
 import { randomUUID, scrypt } from "node:crypto";
 import { promisify } from "node:util";
 import { SignJWT, jwtVerify } from "jose";
@@ -49,7 +50,8 @@ export async function authenticate(req, adminKey, write = false) {
   if (equal(credential, adminKey)) {
     req.actor = { role: "admin", id: null };
   } else if (credential.startsWith("ud_")) {
-    req.actor = db.prepare("SELECT scope AS role FROM api_keys WHERE digest=? AND expires>?").get(hash(credential), now());
+    check(!req.scope.rules().blockKeys, 403, "API keys disabled");
+    req.actor = db.prepare("SELECT id AS keyId, scope AS role FROM api_keys WHERE digest=? AND expires>?").get(hash(credential), now());
   } else {
     let claims;
     try {
@@ -80,7 +82,9 @@ export function identity(app, adminKey) {
   };
   app.post("/signup", rate, async (req) => {
     const email = emailOf(req.body);
+    check(!req.scope.rules().blockSignup, 403, "Signup disabled");
     const password = await passwordHash(req.body.password);
+    check(!req.scope.rules().blockSignup, 403, "Signup disabled");
     req.scope.db.prepare("INSERT OR IGNORE INTO users VALUES(?,?,?,'reader','pending')").run(randomUUID(), email, password);
     return { message: "An administrator must approve new accounts." };
   });
@@ -92,6 +96,9 @@ export function identity(app, adminKey) {
     const candidate = await passwordHash(req.body.password, user?.password?.split(".")[0]);
     check(user && equal(candidate, user.password), 401, "Invalid credentials");
     const pair = await tokens(req.scope, user.id);
+    check(db.prepare("SELECT 1 FROM users WHERE id=? AND status='active' AND password=?").get(user.id, candidate), 401, "Account unavailable");
+    secondFactor(db, user.id, req.body);
+    req.actor = { id: user.id };
     db.prepare("DELETE FROM sessions WHERE expires<=?").run(now());
     const result = db
       .prepare(`INSERT INTO sessions SELECT ?,id,?,? FROM users
@@ -134,10 +141,13 @@ export function identity(app, adminKey) {
     const role = req.body.role ?? "reader";
     check(roles.includes(role));
     const { db } = req.scope;
+    const team = req.body.team;
+    if (team !== undefined) check(equal(req.headers.authorization, "Bearer " + adminKey) && typeof team === "string" && /^[a-z][a-z0-9-]{0,39}$/.test(team) && req.scope.rules().organization, 403, "Organization and operator required");
     const ticket = secret();
     const id = randomUUID();
     atomic(db, () => {
       db.prepare("INSERT INTO users VALUES(?,?,NULL,?,'invited')").run(id, email, role);
+      if (team) db.prepare("INSERT INTO members VALUES(?,?)").run(id, team);
       db.prepare("INSERT INTO tickets VALUES(?,?,'invite',?)").run(hash(ticket), id, now() + 86400);
     });
     return { id, ticket };

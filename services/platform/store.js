@@ -47,6 +47,8 @@ const schema = `
     role TEXT NOT NULL CHECK(role IN ('reader','writer','admin')),
     status TEXT NOT NULL CHECK(status IN ('invited','pending','active','suspended'))
   ) STRICT;
+  CREATE TABLE IF NOT EXISTS factors(owner TEXT PRIMARY KEY REFERENCES users,seed TEXT,active INTEGER,last INTEGER,recovery TEXT,expires INTEGER) STRICT;
+  CREATE TABLE IF NOT EXISTS members(owner TEXT PRIMARY KEY REFERENCES users,team TEXT) STRICT;
   CREATE TABLE IF NOT EXISTS tickets (
     digest TEXT PRIMARY KEY, owner TEXT UNIQUE NOT NULL REFERENCES users, kind TEXT NOT NULL, expires INTEGER NOT NULL
   ) STRICT;
@@ -114,16 +116,28 @@ export function workspaceStore(root) {
       try {
         db.exec(schema);
         const key = Buffer.from(localSecret(directory, "signing-key"));
-        scopes.set(id, { db, id, key });
+        scopes.set(id, { db, id, key, active: 0, touched: Date.now() });
       } catch (error) {
         db.close();
         throw error;
       }
     }
-    return scopes.get(id);
+    const scope = scopes.get(id);
+    scope.touched = Date.now();
+    return scope;
   }
   return {
     open,
+    metrics() {
+      return Array.from(scopes.values(), ({ id, active, touched }) => ({ id, active, idleMs: active ? 0 : Date.now() - touched }));
+    },
+    release(id, age) {
+      const scope = scopes.get(id);
+      if (!scope || scope.active || Date.now() - scope.touched < age) return false;
+      scope.db.close();
+      scopes.delete(id);
+      return true;
+    },
     list() {
       const dir = join(root, "workspaces");
       if (!existsSync(dir)) return [];

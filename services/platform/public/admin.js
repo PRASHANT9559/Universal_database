@@ -65,13 +65,14 @@ function resetView() {
   for (const form of document.querySelectorAll("#workspace form")) form.reset();
   for (const id of ["result", "status", "history", "scope"]) el(id).replaceChildren();
   el("filter").value = "";
-  for (const id of ["people", "issued", "published", "switches", "storage"]) el(id).replaceChildren();
+  for (const id of ["members", "metrics", "auditRows", "effective", "copies", "people", "issued", "published", "switches", "storage"]) el(id).replaceChildren();
   hideSecret();
   catalog = [];
   enabled = [];
 }
 function clear() {
   resetView();
+  el("opsTab").hidden = el("team").hidden = true;
   el("projectBar").hidden = true;
   el("projects").replaceChildren();
 
@@ -103,6 +104,7 @@ el("open").onsubmit = action(async (event) => {
       const scopes = await api("/projects");
       for (const id of scopes) el("projects").add(new Option(id, id));
       el("projects").value = scope;
+      el("opsTab").hidden = el("team").hidden = false;
       el("projectBar").hidden = false;
     } catch {
       /* Project administrators only see the scope they opened. */
@@ -154,7 +156,7 @@ async function users() {
 }
 el("search").onsubmit = action(users);
 el("invite").onsubmit = action(async () => {
-  const { ticket } = await call("/invite", "POST", { email: value("email"), role: value("role") });
+  const { ticket } = await call("/invite", "POST", { email: value("email"), role: value("role"), team: value("team") || undefined });
   reveal(ticket);
   await users();
 });
@@ -242,6 +244,12 @@ async function view(id) {
   if (id === "keys") await keys();
   if (id === "tables") await tables();
   if (id === "buckets") await buckets();
+  if (id === "enterprise") {
+    await teamView();
+    await metrics();
+    await copies();
+    await auditView();
+  }
   if (id === "drivers") {
     const policy = await api("/drivers");
     catalog = policy.drivers;
@@ -322,3 +330,72 @@ el("request").onsubmit = action(async () => {
     el("payload").value = "";
   }
 });
+
+function renderRules(rules, preview = false) {
+  el("effective").textContent = (preview ? "Preview" : "Effective") + " · Signup " + (rules.blockSignup ? "blocked" : "allowed") + " · API keys " + (rules.blockKeys ? "blocked" : "allowed");
+}
+async function teamView() {
+  const data = await call("/ops/team");
+  el("orgName").value = data.organization ?? "";
+  renderRules(data);
+  el("members").replaceChildren();
+  for (const member of data.members) {
+    row(
+      "members",
+      node("strong", member.team + " · " + member.email),
+      node("span", member.role + " · " + member.status),
+      button("Revoke", async () => {
+        if (!confirm("Suspend " + member.email + " and end their access?")) return;
+        await call("/ops/members/" + member.owner, "DELETE");
+        await teamView();
+      }),
+    );
+  }
+}
+el("orgForm").onsubmit = action(async () => {
+  if (!confirm("Assign all environments of this project to " + value("orgName") + "? Its policies will apply immediately.")) return;
+  await call("/ops/organization", "PUT", { organization: value("orgName") });
+  await teamView();
+});
+el("rulesForm").onsubmit = action(async (event) => {
+  const body = { level: value("level"), blockSignup: el("blockSignup").checked, blockKeys: el("blockKeys").checked };
+  const preview = await call("/ops/policy/preview", "POST", body);
+  renderRules(preview, true);
+  if (event.submitter === el("applyRules") && confirm("Replace both " + body.level + " rules across all affected environments? Signup " + (body.blockSignup ? "blocked" : "allowed") + ", API keys " + (body.blockKeys ? "blocked" : "allowed") + ".")) {
+    renderRules(await call("/ops/policy/apply", "POST", body));
+  }
+});
+async function metrics(method = "GET") {
+  el("metrics").textContent = JSON.stringify(await api("/monitor", method), null, 2);
+}
+el("monitorForm").onsubmit = action((e) => metrics(e.submitter === el("sweep") ? "POST" : "GET"));
+async function copies() {
+  const data = await call("/ops/recovery");
+  for (const item of data.backups) item.time = new Date(item.at).toISOString();
+  el("copies").textContent = JSON.stringify(data, null, 2);
+}
+el("recoveryForm").onsubmit = action(async (event) => {
+  const kind = value("kind");
+  if (event.submitter === el("snapshot")) await call("/ops/snapshot", "POST", { kind });
+  if (event.submitter === el("drill")) {
+    const at = value("point") ? new Date(value("point")).getTime() : undefined;
+    const report = await call("/ops/drill", "POST", { kind, at });
+    if (report.failedStep) {
+      await copies();
+      throw Error("Drill failed at " + report.failedStep);
+    }
+  }
+  await copies();
+});
+async function auditView(download = false) {
+  const data = await call("/ops/audit?q=" + encodeURIComponent(value("auditText")));
+  el("auditRows").textContent = data.map((r) => [new Date(r.at).toISOString(), r.actor, r.action, r.status, r.detail].join(" · ")).join("\n");
+  if (download) {
+    const link = node("a", "");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    link.download = scope.replace("/", "-") + "-audit.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+}
+el("auditForm").onsubmit = action((e) => auditView(e.submitter === el("exportAudit")));

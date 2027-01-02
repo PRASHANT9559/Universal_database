@@ -81,6 +81,21 @@ def check_console():
                 for width in (390, 1280):
                     page.set_viewport_size({"width": width, "height": 800})
                     assert page.evaluate("document.body.scrollWidth <= innerWidth")
+                page.click("#opsTab")
+                page.locator("#metrics").filter(has_text="diskBytes").wait_for()
+                page.click("#snapshot")
+                page.locator("#copies").filter(has_text="time").wait_for()
+                page.click("#drill")
+                page.locator("#copies").filter(has_text="durationMs").wait_for()
+                page.check("#blockKeys")
+                page.click("#rulesForm button:first-of-type")
+                page.locator("#effective").filter(has_text="API keys blocked").wait_for()
+                with page.expect_download() as audit:
+                    page.click("#exportAudit")
+                assert audit.value.suggested_filename.endswith("-audit.json")
+                for width in (390,1280):
+                    page.set_viewport_size({"width":width,"height":800})
+                    assert page.evaluate("document.body.scrollWidth <= innerWidth")
                 page.fill("#project","second")
                 page.fill("#credential",(Path(root) / "admin-key").read_text().strip())
                 page.click("#create")

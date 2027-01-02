@@ -38,7 +38,7 @@
         </div>
         <nav>
           <strong id="scope"></strong><button data-view="users">Users</button><button data-view="keys">API keys</button><button data-view="tables">Tables</button><button data-view="buckets">Storage</button><button data-view="tester">API tester</button
-          ><button data-view="drivers">Server drivers</button>
+          ><button data-view="drivers">Server drivers</button><button data-view="enterprise" id="opsTab" hidden>Enterprise</button>
         </nav>
         <section id="users">
           <h2>Application users</h2>
@@ -48,7 +48,7 @@
               <option>reader</option>
               <option>writer</option>
               <option>admin</option></select
-            ><button class="primary">Invite</button>
+            ><input id="team" placeholder="Team (optional)" aria-label="Team" hidden /><button class="primary">Invite</button>
           </form>
           <form id="search"><input type="search" id="query" placeholder="Find email" aria-label="Find email" /><button>Search</button></form>
           <div id="people"></div>
@@ -101,6 +101,46 @@
           <pre id="result"></pre>
           <h3>Recent requests</h3>
           <ol id="history"></ol>
+        </section>
+        <section id="enterprise" hidden>
+          <h2>Organization and access</h2>
+          <p>Assign this project across all environments. Invite team members from Users.</p>
+          <form id="orgForm">
+            <label>Organization<input id="orgName" pattern="[a-z][a-z0-9-]{0,39}" required /></label><button>Assign project</button>
+          </form>
+          <div id="members"></div>
+          <form id="rulesForm">
+            <label
+              >Policy scope<select id="level">
+                <option value="project">Project</option>
+                <option value="org">Organization</option>
+              </select></label
+            >
+            <label><input type="checkbox" id="blockSignup" />Block signup</label>
+            <label><input type="checkbox" id="blockKeys" />Block API keys</label>
+            <button>Preview</button><button id="applyRules">Apply both rules</button>
+          </form>
+          <output id="effective"></output>
+          <h2>Server resources</h2>
+          <form id="monitorForm"><button>Refresh metrics</button><button id="sweep">Release idle SQLite connections</button></form>
+          <pre id="metrics"></pre>
+          <h2>Local recovery</h2>
+          <p>Each action stores a full private SQLite copy. Drills leave live data unchanged. Use an empty time for the latest copy.</p>
+          <form id="recoveryForm">
+            <label
+              >Copy type<select id="kind">
+                <option value="backup">Backup</option>
+                <option value="replica">Read replica</option>
+              </select></label
+            >
+            <button id="snapshot">Create copy</button>
+            <label>Restore at or before (local time)<input type="datetime-local" step="0.001" id="point" /></label>
+            <button id="drill">Run isolated drill</button><button>Refresh status</button>
+          </form>
+          <pre id="copies"></pre>
+          <h2>Environment audit</h2>
+          <form id="auditForm"><input type="search" id="auditText" placeholder="Actor, action or status" aria-label="Audit search" /><button>Search</button><button id="exportAudit">Export JSON (latest 200)</button></form>
+          <pre id="auditRows"></pre>
         </section>
         <section id="drivers" hidden>
           <h2>Server drivers · all projects</h2>

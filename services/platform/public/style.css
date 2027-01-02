@@ -158,3 +158,15 @@ textarea {
   resize: vertical;
   min-width: 0;
 }
+#enterprise h2:not(:first-child) {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid #d2dfdf;
+}
+#enterprise label,
+#enterprise input,
+#enterprise button {
+  max-width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}

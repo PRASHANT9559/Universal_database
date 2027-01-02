@@ -187,6 +187,7 @@ export function resources(app, adminKey, driverEnabled) {
     let after = cursor === undefined ? db.prepare("SELECT coalesce(max(seq),0) AS n FROM events").get().n : number(cursor);
     const query = db.prepare("SELECT * FROM events WHERE resource=? AND seq>? ORDER BY seq LIMIT 100");
     check(streams.size < 128, 503, "Stream limit reached");
+    req.streaming = true;
     reply.hijack();
     const stream = reply.raw;
     streams.add(stream);

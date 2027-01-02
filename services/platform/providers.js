@@ -82,6 +82,7 @@ export function social(app, adminKey, settings, send) {
     const user = db.prepare("SELECT owner FROM identities WHERE provider=? AND subject=?").get(cfg.name, subject);
     check(user, 403, "Link this provider from your signed-in account first");
     const pair = await tokens(req.scope, user.owner);
+    check(!db.prepare("SELECT 1 FROM factors WHERE owner=? AND active=1").get(user.owner), 403, "Use password and second factor");
     const result = db.prepare("INSERT INTO sessions SELECT ?,id,?,unixepoch()+604800 FROM users WHERE id=? AND status='active'").run(pair.sid, hash(pair.refresh), user.owner);
     check(result.changes, 401, "Account unavailable");
     return finish(pair);
