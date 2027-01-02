@@ -81,6 +81,26 @@ def check_console():
                 for width in (390, 1280):
                     page.set_viewport_size({"width": width, "height": 800})
                     assert page.evaluate("document.body.scrollWidth <= innerWidth")
+                page.click("#studioTab")
+                page.fill("#description","Shop with orders")
+                page.click("#planForm button")
+                page.wait_for_selector("#proposal:visible")
+                assert "customers" in page.input_value("#proposal")
+                page.click("#buildForm button")
+                page.locator("#studioResult").filter(has_text="/views/customers").wait_for()
+                page.select_option("#sourceTable","customers")
+                page.fill("#route","directory")
+                page.click("#viewForm button:first-of-type")
+                assert page.input_value("#endpoint")=="/studio/view"
+                page.click("#request button")
+                page.locator("#result").filter(has_text="preview").wait_for()
+                page.click("#studioTab")
+                assert page.input_value("#route")=="directory"
+                page.click("#advisor button:first-of-type")
+                page.locator("#studioResult").filter(has_text="statistics").wait_for()
+                for width in (390,1280):
+                    page.set_viewport_size({"width":width,"height":800})
+                    assert page.evaluate("document.body.scrollWidth <= innerWidth")
                 page.click("#opsTab")
                 page.locator("#metrics").filter(has_text="diskBytes").wait_for()
                 page.click("#snapshot")

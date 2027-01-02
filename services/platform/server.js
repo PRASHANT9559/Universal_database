@@ -1,3 +1,5 @@
+import { worker } from "./automation.js";
+import { studio } from "./studio.js";
 import { enterprise } from "./enterprise.js";
 import { mfa } from "./mfa.js";
 import { graph } from "./graph.js";
@@ -18,7 +20,7 @@ const catalog = readFileSync(new URL("../../apps/desktop/src/types/generated/dat
 const drivers = [...catalog.matchAll(/^\s*"([a-z0-9_-]+)",/gm)].map((match) => match[1]);
 if (!drivers.includes("sqlite")) throw Error("Cannot load driver catalog");
 
-export async function platform({ root, idleMs = 300000, policyDir = join(root, "policy"), requestsPerMinute = 120, integrations, send = fetch, mail = deliverEmail, now = Date.now, dispatch = true }) {
+export async function platform({ root, workflowInterval = 5000, idleMs = 300000, policyDir = join(root, "policy"), requestsPerMinute = 120, integrations, send = fetch, mail = deliverEmail, now = Date.now, dispatch = true }) {
   const app = Fastify({ logger: false, bodyLimit: 256 * 1024, requestTimeout: 30000, exposeHeadRoutes: false });
   const adminKey = localSecret(root, "admin-key");
   const workspaces = workspaceStore(root);
@@ -93,6 +95,7 @@ export async function platform({ root, idleMs = 300000, policyDir = join(root, "
     return { id: workspaces.open(req.params.project, req.params.environment, true).id };
   });
   const ops = enterprise(app, root, workspaces, adminKey, policy, idleMs);
+  worker(app, workspaces, () => policy().includes("sqlite"), config.scheduler, workflowInterval);
   app.register(
     async (scoped) => {
       scoped.addHook("onRequest", async (req, reply) => {
@@ -102,6 +105,7 @@ export async function platform({ root, idleMs = 300000, policyDir = join(root, "
       scoped.register(ops.routes, { prefix: "/ops" });
       mfa(scoped, adminKey);
       identity(scoped, adminKey);
+      studio(scoped, adminKey, () => policy().includes("sqlite"), settings, send, config.scheduler);
       resources(scoped, adminKey, (type) => policy().includes(type));
       storage(scoped, adminKey);
       graph(scoped, adminKey, (type) => policy().includes(type));

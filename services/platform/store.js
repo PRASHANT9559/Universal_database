@@ -64,6 +64,11 @@ const schema = `
     PRIMARY KEY(bucket,name)
   ) STRICT;
   CREATE TABLE IF NOT EXISTS published (name TEXT PRIMARY KEY, definition TEXT NOT NULL) STRICT;
+  CREATE TABLE IF NOT EXISTS views(name TEXT PRIMARY KEY, config TEXT NOT NULL) STRICT;
+  CREATE TABLE IF NOT EXISTS receipts(owner TEXT, op TEXT, digest TEXT, result TEXT, PRIMARY KEY(owner,op)) STRICT;
+  CREATE TABLE IF NOT EXISTS workflows(name TEXT PRIMARY KEY, config TEXT, cursor INTEGER, attempts INTEGER DEFAULT 0) STRICT;
+  CREATE TABLE IF NOT EXISTS runs(name TEXT, seq INTEGER, status TEXT, attempt INTEGER, at INTEGER) STRICT;
+  CREATE TABLE IF NOT EXISTS inbox(name TEXT, seq INTEGER, message TEXT, PRIMARY KEY(name,seq)) STRICT;
   CREATE TABLE IF NOT EXISTS events (
     seq INTEGER PRIMARY KEY AUTOINCREMENT, resource TEXT NOT NULL, action TEXT NOT NULL, record_id INTEGER NOT NULL
   ) STRICT;
@@ -128,6 +133,7 @@ export function workspaceStore(root) {
   }
   return {
     open,
+    peek: (id) => scopes.get(id),
     metrics() {
       return Array.from(scopes.values(), ({ id, active, touched }) => ({ id, active, idleMs: active ? 0 : Date.now() - touched }));
     },

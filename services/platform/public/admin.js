@@ -65,14 +65,18 @@ function resetView() {
   for (const form of document.querySelectorAll("#workspace form")) form.reset();
   for (const id of ["result", "status", "history", "scope"]) el(id).replaceChildren();
   el("filter").value = "";
-  for (const id of ["members", "metrics", "auditRows", "effective", "copies", "people", "issued", "published", "switches", "storage"]) el(id).replaceChildren();
+  el("buildForm").hidden = true;
+  el("useAI").checked = false;
+  studioTables = [];
+  for (const id of ["proposal", "studioResult", "flowList", "flowResult", "runs", "sourceTable", "fields", "filterField", "column", "condition", "requiredField", "members", "metrics", "auditRows", "effective", "copies", "people", "issued", "published", "switches", "storage"])
+    el(id).replaceChildren();
   hideSecret();
   catalog = [];
   enabled = [];
 }
 function clear() {
   resetView();
-  el("opsTab").hidden = el("team").hidden = true;
+  el("studioTab").hidden = el("opsTab").hidden = el("team").hidden = true;
   el("projectBar").hidden = true;
   el("projects").replaceChildren();
 
@@ -104,7 +108,7 @@ el("open").onsubmit = action(async (event) => {
       const scopes = await api("/projects");
       for (const id of scopes) el("projects").add(new Option(id, id));
       el("projects").value = scope;
-      el("opsTab").hidden = el("team").hidden = false;
+      el("studioTab").hidden = el("opsTab").hidden = el("team").hidden = false;
       el("projectBar").hidden = false;
     } catch {
       /* Project administrators only see the scope they opened. */
@@ -206,6 +210,7 @@ el("publish").onsubmit = action(async () => {
   const draft = JSON.parse(await file.text());
   if (confirm("Publish all tables in " + scope + "?")) {
     await call("/publish", "POST", draft);
+    studioTables = [];
     await tables();
   }
 });
@@ -244,6 +249,10 @@ async function view(id) {
   if (id === "keys") await keys();
   if (id === "tables") await tables();
   if (id === "buckets") await buckets();
+  if (id === "studio") {
+    if (!studioTables.length) await loadTables();
+    await historyView();
+  }
   if (id === "enterprise") {
     await teamView();
     await metrics();
@@ -399,3 +408,93 @@ async function auditView(download = false) {
   }
 }
 el("auditForm").onsubmit = action((e) => auditView(e.submitter === el("exportAudit")));
+
+let studioTables = [];
+const jsonText = (data) => JSON.stringify(data, null, 2);
+function updateFields() {
+  const fields = studioTables.find((t) => t.name === value("sourceTable"))?.columns ?? [];
+  el("route").value = value("sourceTable");
+  for (const id of ["fields", "filterField", "column", "condition", "requiredField"]) {
+    const select = el(id);
+    select.replaceChildren();
+    if (["filterField", "condition"].includes(id)) select.add(new Option("None", ""));
+    for (const column of fields) select.add(new Option(column.name, column.name, false, id === "fields"));
+  }
+}
+async function loadTables() {
+  studioTables = await call("/tables");
+  el("sourceTable").replaceChildren(...studioTables.map((t) => new Option(t.name, t.name)));
+  updateFields();
+}
+el("sourceTable").onchange = updateFields;
+el("planForm").onsubmit = action(async () => {
+  el("buildForm").hidden = true;
+  const plan = await call("/studio/plan", "POST", { description: value("description"), auth: value("access"), role: value("minimum"), ai: el("useAI").checked });
+  el("proposal").value = jsonText(plan);
+  el("buildForm").hidden = false;
+});
+el("buildForm").onsubmit = action(async () => {
+  const plan = JSON.parse(value("proposal"));
+  if (!confirm("Create the reviewed tables and view in " + scope + "?")) return;
+  el("studioResult").textContent = jsonText(await call("/studio/build", "POST", { ...plan, approved: true }));
+  el("buildForm").hidden = true;
+  await loadTables();
+});
+el("viewForm").onsubmit = action(async (event) => {
+  const spec = { route: value("route"), table: value("sourceTable"), fields: Array.from(el("fields").selectedOptions, (o) => o.value), filter: value("filterField"), value: value("match"), auth: value("access"), role: value("minimum") };
+  if (event.submitter === el("saveView")) {
+    if (!confirm("Publish or replace /views/" + spec.route + " for " + spec.role + " and above in " + scope + "?")) return;
+    el("studioResult").textContent = jsonText(await call("/studio/view", "POST", { ...spec, publish: true, approved: true }));
+  } else {
+    el("request").reset();
+    el("method").value = "POST";
+    el("endpoint").value = "/studio/view";
+    el("payload").value = jsonText(spec);
+    el("result").textContent = el("status").textContent = "";
+    await view("tester");
+  }
+});
+el("advisor").onsubmit = action(async (event) => {
+  const id = event.submitter?.id;
+  const apply = id === "indexField",
+    analyze = id === "analyze";
+  if ((apply || analyze) && !confirm((apply ? "Create an index on " + value("sourceTable") + "." + value("column") : "Run ANALYZE") + " in " + scope + "?")) return;
+  const result = await call(apply || id === "compare" ? "/studio/optimize" : "/studio/health", "POST", { ai: el("useAI").checked, apply, analyze, approved: apply || analyze, table: value("sourceTable"), field: value("column"), value: value("lookup") });
+  el("studioResult").textContent = jsonText(result);
+});
+async function historyView() {
+  const { flows, ...data } = await call("/studio/workflows");
+  el("flowList").replaceChildren();
+  for (const f of flows)
+    row(
+      "flowList",
+      node("strong", f.name),
+      button("Stop", async () => {
+        if (confirm("Remove " + f.name + "?")) {
+          await call("/studio/workflows/" + f.name, "DELETE");
+          await historyView();
+        }
+      }),
+    );
+  el("runs").textContent = jsonText(data);
+}
+el("reloadRuns").onclick = action(historyView);
+el("flowForm").onsubmit = action(async (event) => {
+  const approved = event.submitter === el("saveFlow");
+  if (approved && !confirm("Run this workflow on future events in " + scope + "?")) return;
+  const result = await call("/studio/workflows", "POST", {
+    name: value("flowName"),
+    table: value("sourceTable"),
+    trigger: value("trigger"),
+    field: value("condition"),
+    value: value("expected"),
+    action: value("effect"),
+    required: value("requiredField"),
+    message: value("message"),
+    retries: Number(value("retry")),
+    id: Number(value("sampleId")),
+    approved,
+  });
+  el("flowResult").textContent = jsonText(result);
+  await historyView();
+});

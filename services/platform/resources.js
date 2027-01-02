@@ -12,14 +12,14 @@ const types = new Map([
   ["decimal", "REAL"],
   ["boolean", "INTEGER"],
 ]);
-function identifier(name) {
+export function identifier(name) {
   check(typeof name === "string" && !["__proto__", "constructor", "prototype"].includes(name) && /^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/.test(name), 400, "Expected an ASCII table or column identifier");
   return name;
 }
-const quoted = (name) => '"' + identifier(name) + '"';
-const physical = (name) => quoted("data_" + identifier(name));
+export const quoted = (name) => '"' + identifier(name) + '"';
+export const physical = (name) => quoted("data_" + identifier(name));
 
-function validate(tables) {
+export function validate(tables) {
   check(Array.isArray(tables) && tables.length > 0 && tables.length <= 30);
   const names = new Set();
   for (const table of tables) {
@@ -43,7 +43,7 @@ function validate(tables) {
   }
 }
 
-function publish(db, table) {
+export function publish(db, table) {
   const sqlName = physical(table.name);
   const pk = quoted(table.columns.find((c) => c.primaryKey).name);
   const fields = table.columns.map((c) => {
@@ -62,7 +62,7 @@ function publish(db, table) {
   }
 }
 
-function published(db, name) {
+export function published(db, name) {
   const record = db.prepare("SELECT definition FROM published WHERE name=?").get(name);
   check(record, 404, "Table not published");
   return JSON.parse(record.definition);

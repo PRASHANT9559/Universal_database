@@ -38,7 +38,7 @@
         </div>
         <nav>
           <strong id="scope"></strong><button data-view="users">Users</button><button data-view="keys">API keys</button><button data-view="tables">Tables</button><button data-view="buckets">Storage</button><button data-view="tester">API tester</button
-          ><button data-view="drivers">Server drivers</button><button data-view="enterprise" id="opsTab" hidden>Enterprise</button>
+          ><button data-view="drivers">Server drivers</button><button data-view="enterprise" id="opsTab" hidden>Enterprise</button><button data-view="studio" id="studioTab" hidden>Studio</button>
         </nav>
         <section id="users">
           <h2>Application users</h2>
@@ -101,6 +101,77 @@
           <pre id="result"></pre>
           <h3>Recent requests</h3>
           <ol id="history"></ol>
+        </section>
+        <section id="studio" hidden>
+          <h2>Backend studio</h2>
+          <p>Enable SQLite first. Build in test or development. Existing tables stay unchanged.</p>
+          <label><input type="checkbox" id="useAI" /> Use configured AI provider for descriptions, health metrics and query plans</label>
+          <form id="planForm">
+            <label>Describe your app<input id="description" required placeholder="Shop with customer orders" /></label>
+            <label
+              >Access<select id="access">
+                <option value="session">User sessions</option>
+                <option value="bearer">Sessions and API keys</option>
+              </select></label
+            >
+            <label
+              >Minimum view role<select id="minimum">
+                <option>reader</option>
+                <option>writer</option>
+                <option>admin</option>
+              </select></label
+            >
+            <button>Draft backend</button>
+          </form>
+          <form id="buildForm" hidden>
+            <label>Review schema and read route<textarea id="proposal" rows="10" required></textarea></label>
+            <button>Approve sandbox build</button>
+          </form>
+          <p>View restrictions apply only to the new route. Standard REST and GraphQL access remains unchanged.</p>
+          <h2>Read API</h2>
+          <form id="viewForm">
+            <label>Table<select id="sourceTable" required></select></label>
+            <label>Route under /views/<input id="route" required pattern="[a-z][a-z0-9_]{0,39}" /></label>
+            <label>Returned fields<select multiple id="fields" required></select></label>
+            <label>Equality filter<select id="filterField"></select></label>
+            <label>Test value<input id="match" /></label>
+            <button>Open in API tester</button><button id="saveView">Publish route</button>
+          </form>
+          <p>Access and minimum role above apply to the published view.</p>
+          <h2>Database advisor</h2>
+          <form id="advisor">
+            <button>Check health</button><button id="analyze">Collect statistics</button> <label>Column on selected table<select id="column"></select></label><label>Lookup value<input id="lookup" /></label> <button id="compare">Compare query plans</button
+            ><button id="indexField">Create index</button>
+          </form>
+          <pre id="studioResult" role="status"></pre>
+          <h2>Automation</h2>
+          <p>Use the selected table above. Conditions read the latest row when the job runs.</p>
+          <form id="flowForm">
+            <label>Workflow name<input id="flowName" pattern="[a-z][a-z0-9_]{0,39}" required /></label>
+            <label
+              >When<select id="trigger">
+                <option>INSERT</option>
+                <option>UPDATE</option>
+              </select></label
+            >
+            <label>If column<select id="condition"></select></label>
+            <label>Equals<input id="expected" /></label>
+            <label
+              >Then<select id="effect">
+                <option value="notify">Send to inbox</option>
+                <option value="require">Require a nonempty field</option>
+              </select></label
+            >
+            <label>Inbox message<input id="message" value="Review record" /></label>
+            <label>Required field<select id="requiredField"></select></label>
+            <label>Retries<input id="retry" type="number" min="0" max="5" value="2" /></label>
+            <label>Test row ID<input id="sampleId" type="number" min="1" value="1" /></label>
+            <button>Test step</button><button id="saveFlow">Start workflow</button>
+          </form>
+          <button id="reloadRuns">Refresh schedule and history</button>
+          <div id="flowList"></div>
+          <pre id="flowResult"></pre>
+          <pre id="runs"></pre>
         </section>
         <section id="enterprise" hidden>
           <h2>Organization and access</h2>
