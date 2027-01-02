@@ -436,6 +436,10 @@ flatpak install flatpark com.dbxio.dbx
 
 Updates then arrive through the regular `flatpak update`. See the [DBX page on FlatPark](https://flatpark.org/apps/com.dbxio.dbx/) for details.
 
+## Installation menu
+
+Run `node scripts/install-mode.mjs` from the repository root to select **Desktop**, **VPS backend only**, **VPS backend + Web UI**, or **Client only**. See the [installation guide](deploy/INSTALL.md) for prerequisites, password setup and remote access over SSH.
+
 ## Self-Hosted (Docker)
 
 For scheduled backups after closing the desktop app or browser, see

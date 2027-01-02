@@ -1,3 +1,4 @@
+import { workModeGuidance } from "@/lib/workMode";
 import { tableReads } from "@/lib/metadata/tableMetadataReads";
 import type { AiConfig } from "@/stores/settingsStore";
 import type { AiAssistantMode } from "@/types/ai";
@@ -267,7 +268,7 @@ function buildCustomInstructionLines(custom: CustomPromptContext | undefined, is
 
 export function buildAgentRequest(input: AiRequestInput, history?: api.AiMessage[], custom?: CustomPromptContext): { messages: api.AiMessage[]; systemPrompt: string; taskContract: api.AiTaskContract; maxTokens: number } {
   const isZh = isChineseLocale(currentLocale());
-  const systemPrompt = buildSystemPrompt(input.action, input.context, input.mode, custom, isCliProvider(input.config.provider));
+  const systemPrompt = buildSystemPrompt(input.action, input.context, input.mode, custom, isCliProvider(input.config.provider)) + workModeGuidance();
   const userPrompt = buildUserPrompt(input.action, input.context, input.instruction, isZh);
   const taskContract: api.AiTaskContract = {
     action: input.action,

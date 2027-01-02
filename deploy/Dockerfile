@@ -3,9 +3,9 @@
 # Stage 1: Build frontend (native, no emulation)
 FROM --platform=$BUILDPLATFORM node:22-slim AS frontend
 WORKDIR /app
-RUN npm i -g pnpm
 # Keep the workspace package available because Vite resolves it directly from source.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN npm i -g "$(node -p 'require("./package.json").packageManager')"
 # pnpm applies the SQL parser patch while installing dependencies.
 COPY patches/ patches/
 COPY packages/mongo-shell/ packages/mongo-shell/
@@ -121,8 +121,8 @@ RUN case "$TARGETARCH" in \
     mkdir -p "/out/linux/$TARGETARCH" && \
     cp "/app/target/$rust_target/release/dbx-web" "/out/linux/$TARGETARCH/"
 
-# Stage 3: Final image
-FROM debian:bookworm-slim
+# Stage 3: Headless API runtime
+FROM debian:bookworm-slim AS backend-only
 ARG TARGETPLATFORM
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
@@ -133,10 +133,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     openjdk-17-jre-headless \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=backend /out/${TARGETPLATFORM}/dbx-web /usr/local/bin/
-COPY --from=frontend /app/dist /app/static
-ENV DBX_STATIC_DIR=/app/static
 ENV DBX_DATA_DIR=/app/data
 ENV DBX_BACKUP_ROOT=/app/backups
 ENV DBX_JAVA_BIN=/usr/bin/java
 EXPOSE 4224
 CMD ["dbx-web"]
+
+# Keep the full web image as the default for existing deployments.
+FROM backend-only AS web
+COPY --from=frontend /app/dist /app/static
+ENV DBX_STATIC_DIR=/app/static

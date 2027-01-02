@@ -6728,6 +6728,8 @@ onUnmounted(() => {
                   >
                     <template #empty>
                       <WelcomeScreen
+                        @open-ai="openAiPanel"
+                        @open-backups="openSettings('backups')"
                         class="h-full min-h-0"
                         :connection-stats="connectionStats"
                         :recent-connections="recentConnections"

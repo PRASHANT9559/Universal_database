@@ -15,7 +15,7 @@ Existing inventory: [10_MASTER_FEATURE_MATRIX.md](../audit/10_MASTER_FEATURE_MAT
 ## Broader discussion areas (scope according to approved register)
 | Area | Status |
 |---|---|
-| Beginner/Developer/Enterprise UX | Proposed, audit pending |
+| Beginner/Developer/Enterprise UX | [Welcome selector aur AI guidance](../FEATURE_SUMMARY.md) implemented, app testing pending |
 | English-first / Hindi localization | Proposed, key parity pending |
 | No-code industry templates | Proposed, audit pending |
 | Public API / SDK generation | Proposed, boundary audit pending |

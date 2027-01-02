@@ -1,4 +1,15 @@
 export const projectStudioMessages = {
+  workMode: {
+    title: "Choose how you want to work",
+    beginner: "Beginner", developer: "Developer", enterprise: "Enterprise",
+    beginnerHint: "Create a database without writing code.",
+    developerHint: "Write SQL, design APIs and plan migrations.",
+    enterpriseHint: "Manage infrastructure, security and monitoring.",
+    ai: "Open AI assistant",
+    note: "Your choice guides AI replies and shortcuts. Permissions stay the same.",
+    backups: "Backup settings",
+    connect: "New connection",
+  },
   title: "Database Project Studio", description: "Design starter schemas, prepared SELECT queries, draft API contracts and quality checks offline. Nothing is executed.",
   open: "Create database project", name: "Project name", engine: "Database engine", template: "Starter template",
   engines: { sqlite: "SQLite", postgresql: "PostgreSQL", mysql: "MySQL" },

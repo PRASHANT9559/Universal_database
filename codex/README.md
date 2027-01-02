@@ -28,3 +28,4 @@ Yeh Prashant (owner/reviewer) aur Codex (execution/verification) ka project reco
 | D-007 | Extra deletions stop; owner ne Phase 01 English normalization approve ki. Source/docs English, codex Hinglish; intentional localization aur test fixtures preserve. |
 | D-008 | Language work local LLM/PC par defer; full build/runtime/performance testing owner PC par. Online priority useful feature additions and existing DBX capabilities reuse, with static verification. |
 | D-009 | Owner ne discussed F-001–F-008 ke implementation ko ek hi baar approve kiya. Repeat approvals nahi. Main update allowed jab verified safe; insufficient build proof ho to review branch retain. |
+| D-010 | Owner ne main par code updates aur chaar [installation options](../deploy/INSTALL.md) approve kiye. Aage se main ko base aur publish target rakho. Purani codex/workspace branch se main overwrite mat karna. |
