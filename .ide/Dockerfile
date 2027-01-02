@@ -1,11 +1,11 @@
-# CNB 云原生开发环境，配合根目录 .cnb.yml 的 vscode 事件使用。
-# 继承 cnbcool/default-dev-env，保留 WebIDE、SSH、Node.js、docker CLI 等 CNB 集成。
+# CNB cloud-native development environment for the vscode event in the root .cnb.yml.
+# Inherit cnbcool/default-dev-env and retain CNB integrations such as WebIDE, SSH, Node.js and Docker CLI.
 FROM cnbcool/default-dev-env:latest
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# DBX 的 Linux Tauri 构建依赖；与 README.md 和
-# .github/scripts/ci-install-system-deps.py（release 组）保持同步。
+# DBX Linux Tauri build dependencies; keep synchronized with README.md and
+# .github/scripts/ci-install-system-deps.py (release group).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential \
@@ -30,7 +30,7 @@ RUN apt-get update \
         gh \
     && rm -rf /var/lib/apt/lists/*
 
-# Rust 版本与发布工作流一致（README 只要求 >= 1.88）；同时装好 fmt / clippy。
+# Match the Rust version in release workflows (README requires only >= 1.88); install fmt and clippy as well.
 ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
     PATH=/usr/local/cargo/bin:$PATH
@@ -40,9 +40,9 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
     && rustup component add rustfmt clippy rust-analyzer --toolchain "${RUST_VERSION}" \
     && rustc --version && cargo --version && rustfmt --version && cargo clippy --version
 
-# 非登录 SSH 会话不会继承镜像的 ENV（RUSTUP_HOME / CARGO_HOME）。
-# 链接到 rustup 默认的 ~/.rustup、~/.cargo，并把 shim 放进 PATH，
-# 让 WebIDE 和 Remote-SSH 两种客户端都能直接使用 cargo/rustc。
+# Non-login SSH sessions do not inherit image ENV variables (RUSTUP_HOME / CARGO_HOME).
+# Link to rustup's default ~/.rustup and ~/.cargo and put shims on PATH,
+# so both WebIDE and Remote-SSH clients can use cargo/rustc directly.
 RUN rm -rf /root/.cargo /root/.rustup \
     && ln -s /usr/local/rustup /root/.rustup \
     && ln -s /usr/local/cargo /root/.cargo \
@@ -50,7 +50,7 @@ RUN rm -rf /root/.cargo /root/.rustup \
     && env -u RUSTUP_HOME -u CARGO_HOME -u CARGO_TERM_COLOR PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin cargo --version \
     && env -u RUSTUP_HOME -u CARGO_HOME -u CARGO_TERM_COLOR PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin rustc --version
 
-# package.json 的 packageManager 固定 pnpm@10.34.7。
+# package.json pins packageManager to pnpm@10.34.7.
 ARG PNPM_VERSION=10.34.7
 RUN npm install -g "pnpm@${PNPM_VERSION}" \
     && node --version && pnpm --version
@@ -81,6 +81,6 @@ RUN set -eu; \
     rm -f "$file"; \
     sccache --version && mold --version && python3 --version
 
-# vue-tsc 需要 >4 GB Node 堆（CI 里也设置 --max-old-space-size=8192）。
-# sshd 的会话不继承镜像 ENV，因此同时写入 zsh 的全局启动文件。
+# vue-tsc needs a Node heap above 4 GB (CI also sets --max-old-space-size=8192).
+# sshd sessions do not inherit image ENV, so also write it to the global zsh startup file.
 RUN printf '%s\n' 'export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=8192"' >> /etc/zsh/zshenv
