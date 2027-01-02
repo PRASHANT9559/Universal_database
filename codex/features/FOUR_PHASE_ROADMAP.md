@@ -1,0 +1,74 @@
+# Universal Database — 4-phase feature roadmap
+
+**40 proposed feature groups · F-009 se F-048 · har phase mein 10**
+
+[Existing register](FEATURE_MATRIX.md) mein F-001 se F-008 ka status hai. [Feature summary](../FEATURE_SUMMARY.md) se pehle ka kaam check karo. Jahan scope overlap hota hai, existing implementation ko extend karo aur dono IDs ka reference rakho.
+
+Har checkbox ke saath uska expected result diya hai. Kaam shuru karte waqt neeche progress log mein ID aur status likho. Partial implementation ke liye baaki kaam bhi likho. Jab expected result verify ho jaaye, commit aur test result link karke checkbox tick karo. Khali checkbox ka matlab verification baaki hai.
+
+## Phase 1 — Core Backend
+
+**Priority critical.** Pehla goal hai ki ek application apne users, data aur API access ko safely manage kar sake.
+
+- [ ] **F-009 · Automatic REST API Generator** — F-005 ke OpenAPI draft se selected tables ke live endpoints banao. Allowed aur denied requests dono test karo.
+- [ ] **F-010 · Application Authentication System** — Har app ke end users ke liye signup, login, logout aur password reset verify karo. Dashboard login alag rahe.
+- [ ] **F-011 · User Management Dashboard** — Admin users ko search, invite, suspend aur reactivate kar sake. Suspended user ka access rukna chahiye.
+- [ ] **F-012 · Role-Based Access Control** — Roles ke hisaab se server par read, write aur admin permissions enforce karo.
+- [ ] **F-013 · JWT & Session Management** — Session create, refresh, expire aur revoke karne ke baad access verify karo.
+- [ ] **F-014 · File Storage Buckets** — Public aur private buckets mein upload, download, delete aur access rules test karo.
+- [ ] **F-015 · Realtime Database Events** — Supported engines par authorized subscribers ko insert, update aur delete events milen. Reconnect ka behavior verify karo.
+- [ ] **F-016 · API Keys Management** — Project ke liye limited permissions wali keys issue, rotate aur revoke karo. Logs mein secrets hide rakho.
+- [ ] **F-017 · Project & Environment Management** — F-003 ke workspace profiles ko extend karo. Development, test aur production ke connections aur secrets alag rakho.
+- [ ] **F-018 · Server-Side Database Driver Manager** — Existing client switches ko server tak extend karo. Sab types default OFF hon. Admin ON kare tabhi naya connection bane. Active sessions aur jobs ko protect karo. External database service ko shutdown mat karo.
+
+## Phase 2 — Developer Platform
+
+**Goal** — Developers dashboard, APIs aur SDKs se app bana aur test kar saken.
+
+- [ ] **F-019 · GraphQL API** — Selected schema par queries aur mutations ko REST ke same permission rules ke saath verify karo.
+- [ ] **F-020 · Serverless Functions** — Function deploy, invoke aur rollback karo. Timeout, secrets aur logs ka behavior test karo.
+- [ ] **F-021 · Database Webhooks** — Selected events ki signed delivery, retry aur failed delivery history verify karo.
+- [ ] **F-022 · JavaScript SDK** — F-005 aur F-009 ke API contract ke saath JavaScript sample app mein login, query aur error handling test karo.
+- [ ] **F-023 · Python SDK** — Python example mein authentication, data read/write aur permission errors verify karo.
+- [ ] **F-024 · Flutter SDK** — Flutter sample app mein login, session restore aur data access test karo.
+- [ ] **F-025 · API Testing Dashboard** — Method, headers aur body set karke request bhejo. Status, response aur duration dikhao. Saved history se secrets hatao.
+- [ ] **F-026 · OAuth Login Providers** — Google aur GitHub login ke success, cancellation aur account linking flows verify karo.
+- [ ] **F-027 · Email & OTP Services** — Verification aur recovery codes ke expiry, retry limits aur single use ko test karo.
+- [ ] **F-028 · Multi-Project Dashboard** — User authorized projects ke beech switch kar sake. Pichhle project ka data ya credentials doosre mein na dikhen.
+
+## Phase 3 — Enterprise Platform
+
+**Goal** — Teams access, uptime, recovery aur server resources ko monitor aur control kar saken.
+
+- [ ] **F-029 · Advanced Audit Logs** — Kisne, kab, kis project par kya action kiya aur kya result mila, ye search aur export kar sako.
+- [ ] **F-030 · Team & Organization Management** — Organization, team invites aur project membership manage karo. Member remove hone par access revoke ho.
+- [ ] **F-031 · Multi-Factor Authentication** — Enrollment, second factor verification aur recovery flow test karo.
+- [ ] **F-032 · Point-in-Time Recovery** — Supported engines par isolated database ko selected time tak restore karke records verify karo.
+- [ ] **F-033 · Database Replication Management** — Supported engines par replica health, lag aur replication errors dikhao.
+- [ ] **F-034 · High Availability** — Controlled outage mein failover aur client reconnection test karo. Downtime aur data loss record karo.
+- [ ] **F-035 · Server Resource Monitoring** — VPS par CPU, RAM, disk, active connections aur available per-driver metrics dikhao.
+- [ ] **F-036 · Automatic Driver Memory Release** — F-018 aur F-035 ke saath idle pools aur supported driver processes release karo. Active jobs protect karke pehle aur baad ki RAM measure karo.
+- [ ] **F-037 · Disaster Recovery Manager** — Backup se clean environment mein restore drill chalao. Recovery time, data loss aur failed steps record karo.
+- [ ] **F-038 · Security Policy Manager** — Project aur organization ki access policies preview, apply aur audit karo. Conflicting rules ka result verify karo.
+
+## Phase 4 — Unique Features
+
+**Goal** — AI aur visual tools se design, automation aur synchronization ko aasaan banana.
+
+- [ ] **F-039 · AI Database Administrator** — AI health issues samjha kar fixes suggest kare. Changes ke liye user permissions aur approval enforce karo.
+- [ ] **F-040 · AI Query Performance Optimizer** — Query plan se improvements suggest karo. Same fixture par results aur performance compare karo.
+- [ ] **F-041 · AI Schema Designer** — F-001 aur F-004 ke saath description se editable tables, keys aur relations ka validated draft banao.
+- [ ] **F-042 · No-Code Backend Builder** — Visual flow se schema, authentication, permissions aur APIs configure karke sample app ka end-to-end test karo.
+- [ ] **F-043 · Visual API Builder** — F-009 ke endpoints ke routes, fields, filters aur permissions visually edit karo. Publish se pehle F-025 mein test karo.
+- [ ] **F-044 · Cross-Database Synchronization** — Do supported engines ke beech field mapping, incremental sync, conflicts aur interrupted sync ka resume test karo.
+- [ ] **F-045 · Offline-to-Cloud Synchronization** — Offline edits queue karo. Reconnect par duplicates aur conflicting changes handle karo.
+- [ ] **F-046 · Resource-Aware Driver Scheduler** — F-018, F-035 aur F-036 ke saath load aur memory limits ke hisaab se enabled drivers schedule karo. OFF drivers ko automatically start mat karo.
+- [ ] **F-047 · Visual Automation Workflow Builder** — F-007 mein triggers, conditions, actions, retries aur run history jodo. Test run mein failed step identify ho.
+- [ ] **F-048 · AI-Guided Application Backend Creation** — F-008 aur F-042 ke saath app description se schema, auth aur API ka reviewable plan banao. Approval ke baad sandbox mein verify karo.
+
+## Progress log
+
+Har update mein feature ID same rakho. Ek hi ID par multiple updates ho sakte hain. Status ke liye Planned, In progress, Partial, Blocked ya Verified use karo.
+
+| Date | Feature ID | Status | Kya badla aur commit | Test result | Baaki kaam |
+|---|---|---|---|---|---|
