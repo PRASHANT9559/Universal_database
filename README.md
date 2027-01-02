@@ -23,6 +23,10 @@ For VPS installations, set `DBX_PASSWORD` before starting the menu. The server l
 
 Add the optional [application platform](services/platform/README.md) with `node scripts/install-mode.mjs web --platform` or `node scripts/install-mode.mjs backend-only --platform` after setting `DBX_PASSWORD`. The separate operator console on port 4226 manages projects, application users, access keys, buckets and server driver switches. Publish a Project Studio SQLite JSON export to create empty tables, REST endpoints and realtime change streams.
 
+## Backend Studio
+
+The [Studio guide](services/platform/STUDIO.md) covers editable sandbox backends, read API previews, SQLite query comparisons, workflows, offline edits and a one-way SQLite to DuckDB mirror. An optional AI provider can suggest schemas and explain diagnostics. Operators review changes before applying them.
+
 ## Enterprise operations
 
 The [enterprise guide](services/platform/ENTERPRISE.md) covers team access, audit exports, authenticator enrollment, security policies, resource monitoring and local SQLite recovery drills. Use the Enterprise tab in the operator console for administration.

@@ -65,17 +65,21 @@ Local SQLite par 5 groups verify hue. Baaki 5 ke liye neeche pending checks dekh
 
 ## Phase 4 — Unique Features
 
+[Studio guide](../../services/platform/STUDIO.md) · [Implementation](https://github.com/PRASHANT9559/Universal_database/commit/11461f34e4232ab9fa790a87d91a22cc70d4a2da) · [Integration tests](../../services/platform/test/studio.test.js) · [Mirror test](../../services/platform/test/mirror.py)
+
+5 groups local scope mein verified hain aur 5 partial hain. Phase 1–4 ke 30/30 Node tests pass hue. Chromium aur SQLite se DuckDB mirror ke tests alag se pass hue. AI tests simulated responses par chale.
+
 **Goal** — AI aur visual tools se design, automation aur synchronization ko aasaan banana.
 
 - [ ] **F-039 · AI Database Administrator** — AI health issues samjha kar fixes suggest kare. Changes ke liye user permissions aur approval enforce karo.
 - [ ] **F-040 · AI Query Performance Optimizer** — Query plan se improvements suggest karo. Same fixture par results aur performance compare karo.
 - [ ] **F-041 · AI Schema Designer** — F-001 aur F-004 ke saath description se editable tables, keys aur relations ka validated draft banao.
-- [ ] **F-042 · No-Code Backend Builder** — Visual flow se schema, authentication, permissions aur APIs configure karke sample app ka end-to-end test karo.
-- [ ] **F-043 · Visual API Builder** — F-009 ke endpoints ke routes, fields, filters aur permissions visually edit karo. Publish se pehle F-025 mein test karo.
-- [ ] **F-044 · Cross-Database Synchronization** — Do supported engines ke beech field mapping, incremental sync, conflicts aur interrupted sync ka resume test karo.
-- [ ] **F-045 · Offline-to-Cloud Synchronization** — Offline edits queue karo. Reconnect par duplicates aur conflicting changes handle karo.
+- [x] **F-042 · No-Code Backend Builder** — Visual flow se schema, authentication, permissions aur APIs configure karke sample app ka end-to-end test karo.
+- [x] **F-043 · Visual API Builder** — F-009 ke endpoints ke routes, fields, filters aur permissions visually edit karo. Publish se pehle F-025 mein test karo.
+- [x] **F-044 · Cross-Database Synchronization** — Do supported engines ke beech field mapping, incremental sync, conflicts aur interrupted sync ka resume test karo.
+- [x] **F-045 · Offline-to-Cloud Synchronization** — Offline edits queue karo. Reconnect par duplicates aur conflicting changes handle karo.
 - [ ] **F-046 · Resource-Aware Driver Scheduler** — F-018, F-035 aur F-036 ke saath load aur memory limits ke hisaab se enabled drivers schedule karo. OFF drivers ko automatically start mat karo.
-- [ ] **F-047 · Visual Automation Workflow Builder** — F-007 mein triggers, conditions, actions, retries aur run history jodo. Test run mein failed step identify ho.
+- [x] **F-047 · Visual Automation Workflow Builder** — F-007 mein triggers, conditions, actions, retries aur run history jodo. Test run mein failed step identify ho.
 - [ ] **F-048 · AI-Guided Application Backend Creation** — F-008 aur F-042 ke saath app description se schema, auth aur API ka reviewable plan banao. Approval ke baad sandbox mein verify karo.
 
 ## Progress log
@@ -115,3 +119,13 @@ Har update mein feature ID same rakho. Ek hi ID par multiple updates ho sakte ha
 | 2027-01-02 | F-036 | Partial | [Idle cleanup](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | Active request safe rahi aur idle handle release hua. RSS record hua | Rust pools aur external processes verify karne hain |
 | 2027-01-02 | F-037 | Verified | [Recovery drill](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | Alag SQLite file mein restore, event gap, duration aur failed step verify hue | Poore VPS ka restore test alag se karna hai |
 | 2027-01-02 | F-038 | Verified | [Policy manager](https://github.com/PRASHANT9559/Universal_database/commit/2d44e84ace083d29db6ab6936ee86f6d7ec1cd14) | Preview, deny priority, restart aur unassigned project isolation pass | Abhi signup aur API key rules hain |
+| 2027-01-02 | F-039 | Partial | [Health advisor](https://github.com/PRASHANT9559/Universal_database/commit/11461f34e4232ab9fa790a87d91a22cc70d4a2da) | Operator approval aur ANALYZE check pass | Live model ki advice verify karni hai |
+| 2027-01-02 | F-040 | Partial | [Query optimizer](https://github.com/PRASHANT9559/Universal_database/commit/11461f34e4232ab9fa790a87d91a22cc70d4a2da) | Same sample par index se pehle aur baad SCAN, SEARCH, timing aur results compare hue | Live AI aur bade production data ka benchmark baaki hai |
+| 2027-01-02 | F-041 | Partial | [Schema designer](https://github.com/PRASHANT9559/Universal_database/commit/11461f34e4232ab9fa790a87d91a22cc70d4a2da) | Template aur simulated AI draft ke keys, relations aur validation check hue | Live provider ke drafts baaki hain |
+| 2027-01-02 | F-042 | Verified | [Backend builder](https://github.com/PRASHANT9559/Universal_database/commit/11461f34e4232ab9fa790a87d91a22cc70d4a2da) | Shop build, user sessions, writer insert aur role-based read pass | Test aur development tak limited hai |
+| 2027-01-02 | F-043 | Verified | [Visual API](https://github.com/PRASHANT9559/Universal_database/commit/11461f34e4232ab9fa790a87d91a22cc70d4a2da) | Chromium preview aur filtered fields, role aur route test pass | Read views tak limited hai. Base REST aur GraphQL permissions alag hain |
+| 2027-01-02 | F-044 | Verified | [SQLite se DuckDB](https://github.com/PRASHANT9559/Universal_database/commit/11461f34e4232ab9fa790a87d91a22cc70d4a2da) | Mapping, resume, conflict, delete aur disabled policy check pass | One-way CLI hai. Reverse replication nahi hai |
+| 2027-01-02 | F-045 | Verified | [Offline edits](https://github.com/PRASHANT9559/Universal_database/commit/11461f34e4232ab9fa790a87d91a22cc70d4a2da) | Lost response retry, duplicate aur conflict test pass | Existing rows ke updates tak limited hai |
+| 2027-01-02 | F-046 | Partial | [Resource scheduler](https://github.com/PRASHANT9559/Universal_database/commit/11461f34e4232ab9fa790a87d91a22cc70d4a2da) | SQLite workflow aur DuckDB mirror mein memory, load aur OFF checks | Rust drivers aur live VPS scheduling baaki hai |
+| 2027-01-02 | F-047 | Verified | [Visual workflow](https://github.com/PRASHANT9559/Universal_database/commit/11461f34e4232ab9fa790a87d91a22cc70d4a2da) | Test step, validation failure, retry, inbox aur history pass | Open workspace mein insert aur update triggers chalte hain |
+| 2027-01-02 | F-048 | Partial | [App planner](https://github.com/PRASHANT9559/Universal_database/commit/11461f34e4232ab9fa790a87d91a22cc70d4a2da) | Simulated AI plan, sandbox approval aur production denial pass | Live AI verification baaki hai. Auth aur role operator select karta hai |
