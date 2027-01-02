@@ -1,0 +1,5 @@
+**
+!services/platform/package*.json
+!services/platform/*.js
+!services/platform/public/**
+!apps/desktop/src/types/generated/databaseTypes.ts

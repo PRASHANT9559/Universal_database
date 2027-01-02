@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Universal Database · Platform</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/admin.js"></script>
+  </head>
+  <body>
+    <header><strong>Universal Database</strong><span>Platform console</span><button id="lock">Lock</button></header>
+    <main>
+      <section>
+        <h1>Project workspace</h1>
+        <p>Use your operator key to provision an environment or a project administrator’s access token to manage it.</p>
+        <form id="open" autocomplete="off">
+          <label>Project ID<input id="project" required pattern="[a-z][a-z0-9\-]{0,39}" placeholder="shop" /></label>
+          <label
+            >Environment<select id="env">
+              <option>development</option>
+              <option>test</option>
+              <option>production</option>
+            </select></label
+          >
+          <label>Credential<input type="password" id="credential" autocomplete="off" required /></label>
+          <button class="primary">Open</button><button id="create" type="submit">Provision</button>
+        </form>
+      </section>
+      <output id="notice" role="status">Credentials stay in this tab until you lock or reload.</output>
+      <section id="secret" hidden>
+        <h2>Copy once</h2>
+        <p>Deliver privately to the intended recipient.</p>
+        <code id="value"></code> <button id="hide">Dismiss</button>
+      </section>
+      <div id="workspace" hidden>
+        <nav><strong id="scope"></strong><button data-view="users">Users</button><button data-view="keys">API keys</button><button data-view="tables">Tables</button><button data-view="buckets">Storage</button><button data-view="drivers">Server drivers</button></nav>
+        <section id="users">
+          <h2>Application users</h2>
+          <p>Verify the person's identity before approving a signup or sharing a reset ticket. Role and status changes end existing sessions.</p>
+          <form id="invite">
+            <input type="email" required id="email" aria-label="Email" placeholder="name@example.com" /><select aria-label="Invite role" id="role">
+              <option>reader</option>
+              <option>writer</option>
+              <option>admin</option></select
+            ><button class="primary">Invite</button>
+          </form>
+          <form id="search"><input type="search" id="query" placeholder="Find email" aria-label="Find email" /><button>Search</button></form>
+          <div id="people"></div>
+        </section>
+        <section id="keys" hidden>
+          <h2>Project API keys</h2>
+          <p>Keys expire in 90 days. Rotation immediately retires the old key.</p>
+          <form id="issue">
+            <input id="label" required placeholder="Key label" aria-label="Key label" /><select id="permission" aria-label="Permission">
+              <option>reader</option>
+              <option>writer</option></select
+            ><button class="primary">Create key</button>
+          </form>
+          <div id="issued"></div>
+        </section>
+        <section id="tables" hidden>
+          <h2>Publish REST endpoints</h2>
+          <p>Select a Project Studio SQLite JSON export. All included tables become accessible to approved users and keys in this environment. Only new, empty tables are created.</p>
+          <form id="publish"><input type="file" accept=".json" id="schema" required aria-label="Project JSON" /><button class="primary">Publish</button></form>
+          <button id="contract">Download OpenAPI</button>
+          <div id="published"></div>
+        </section>
+        <section id="buckets" hidden>
+          <h2>File storage</h2>
+          <form id="bucket">
+            <input id="bucketName" placeholder="Bucket name" required aria-label="Bucket" /><label><input type="checkbox" id="public" /> Public downloads</label><button class="primary">Create bucket</button>
+          </form>
+          <div id="storage"></div>
+        </section>
+        <section id="drivers" hidden>
+          <h2>Server drivers · all projects</h2>
+          <p>Operator only. All drivers start OFF. Changes affect new managed connections across this VPS. SQLite also controls published REST data and event streams. Existing DBX pools stay open. Keep the client switch ON too.</p>
+          <input id="filter" type="search" aria-label="Find driver" placeholder="Find a driver" />
+          <div id="switches"></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

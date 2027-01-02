@@ -1,4 +1,5 @@
 pub mod connection_secrets;
+pub mod driver_policy;
 pub mod driver_runtime;
 pub mod jdbc;
 pub mod parameters;
@@ -4133,6 +4134,7 @@ impl AppState {
         connection_attempt: Option<u64>,
         claimant: Option<&crate::query::pl_debug::PlDebugPreparation>,
     ) -> Result<PreparedConnectionRuntime, String> {
+        driver_policy::require_enabled(config.canonicalized().db_type.as_str())?;
         match self
             .prepare_connection_runtime_attempt(connection_id, config, database, catalog, connection_attempt, claimant)
             .await
@@ -7248,6 +7250,9 @@ impl AppState {
             let configs = self.configs.read().await;
             configs.get(connection_id).cloned()
         };
+        if let Some(config) = config.as_ref() {
+            driver_policy::require_enabled(config.canonicalized().db_type.as_str())?;
+        }
         let catalog = catalog.map(str::trim).filter(|value| !value.is_empty());
         let pool_database = if session_role == AgentSessionRole::Metadata {
             self.routed_metadata_database(config.as_ref(), connection_id, database, client_session_id).await

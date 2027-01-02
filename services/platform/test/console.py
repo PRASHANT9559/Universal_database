@@ -1,0 +1,79 @@
+"""Optional browser smoke test. Uses an isolated operator key and disposable databases."""
+import json
+import os
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+from urllib.request import urlopen
+
+from playwright.sync_api import sync_playwright
+
+
+def check_console():
+    with tempfile.TemporaryDirectory() as root:
+        env = dict(os.environ, UD_DATA=root, UD_POLICY_DIR=str(Path(root) / "policy"), UD_HOST="127.0.0.1")
+        process = subprocess.Popen(["node", "server.js"], cwd=Path(__file__).resolve().parents[1], env=env)
+        try:
+            url = "http://127.0.0.1:4226"
+            for _ in range(60):
+                if process.poll() is not None:
+                    raise RuntimeError("Platform failed to start")
+                try:
+                    with urlopen(url + "/health", timeout=1) as response:
+                        if response.status == 200 and (Path(root) / "admin-key").exists():
+                            break
+                except OSError:
+                    pass
+                time.sleep(0.1)
+            else:
+                raise RuntimeError("Platform did not become ready")
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
+                page = browser.new_page()
+                page.set_default_timeout(7000)
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.goto(url)
+                page.fill("#project", "store")
+                page.fill("#credential", (Path(root) / "admin-key").read_text().strip())
+                page.click("#create")
+                page.wait_for_selector("#workspace:visible")
+                page.click('[data-view="drivers"]')
+                page.fill("#filter", "sqlite")
+                page.click('[role="switch"][aria-checked="false"]')
+                page.wait_for_selector('[role="switch"][aria-checked="true"]')
+                page.click('[data-view="users"]')
+                page.fill("#email", "demo@example.org")
+                page.click("#invite button")
+                page.wait_for_selector("#secret:visible")
+                page.wait_for_selector("#people .row")
+                assert "demo@example.org" in page.inner_text("#people")
+                page.click('[data-view="keys"]')
+                page.fill("#label", "read only")
+                page.click("#issue button")
+                page.wait_for_selector("#issued .row")
+                assert page.inner_text("#value").startswith("ud_")
+                page.click('[data-view="tables"]')
+                page.on("dialog", lambda dialog: dialog.accept())
+                draft = {"version": 1, "dialect": "sqlite", "tables": [{"name": "items", "columns": [
+                    {"name": "id", "type": "integer", "primaryKey": True, "unique": False, "nullable": False}
+                ]}]}
+                page.set_input_files("#schema", {"name": "items.json", "mimeType": "application/json",
+                                                 "buffer": json.dumps(draft).encode()})
+                page.click("#publish button")
+                page.wait_for_selector("#published .row")
+                for width in (390, 1280):
+                    page.set_viewport_size({"width": width, "height": 800})
+                    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+                page.click("#lock")
+                page.wait_for_selector("#workspace", state="hidden")
+                assert not errors, errors
+                browser.close()
+        finally:
+            process.terminate()
+            process.wait(timeout=5)
+
+
+if __name__ == "__main__":
+    check_console()

@@ -82,7 +82,10 @@ async function main() {
   if (mode === "backend-only" || mode === "web") {
     const password = process.env.DBX_PASSWORD;
     if (!password?.trim() || password === "changeme") throw new Error("Set a strong DBX_PASSWORD first.");
-    run("docker", [...compose, "up", "--build", "-d"], { DBX_TARGET: mode });
+    const platform = process.argv.includes("--platform");
+    const overlay = platform ? ["-f", "deploy/platform.yml"] : [];
+    run("docker", [...compose, ...overlay, "up", "--build", "-d"], { DBX_TARGET: mode });
+    if (platform) console.log("Admin console on 127.0.0.1:4226. All server drivers start OFF. See services/platform/README.md.");
     console.log(mode + " on 127.0.0.1:4224. Use an SSH tunnel for remote access.");
     return;
   }

@@ -309,6 +309,8 @@ impl WebState {
     }
 
     pub async fn resolve_connection_credentials(&self, config: ConnectionConfig) -> Result<ConnectionConfig, AppError> {
+        dbx_core::connection::driver_policy::require_enabled(config.canonicalized().db_type.as_str())
+            .map_err(AppError::forbidden)?;
         if !contains_reference(&serde_json::to_value(&config).unwrap()) {
             return Ok(config);
         }
